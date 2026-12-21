@@ -177,8 +177,6 @@ Tests:
 - Changing appearance settings updates rendering only.
 - Changing text handling options affects token preparation.
 - Paragraph boundaries are indicated on the playback progress line.
-- Input shelf collapse/expand preference persists and is restored on app start.
-- Input shelf auto-collapses during playback, then returns to persisted preference when paused or finished.
 
 Acceptance:
 - No settings change requires app restart.
@@ -190,15 +188,36 @@ Acceptance:
 
 Must be verified manually before release:
 
-- Paste text and read works.
+- Paste text and read works, from the box at the top of Library and of Articles. The paste button is disabled when the clipboard is empty.
 - Share text into app works.
 - Share public article URL works.
 - Share authenticated article URL fails gracefully with message.
 - Pause, resume, skip, restart work reliably.
-- Input shelf remembers the user-selected default collapse state across app restarts.
-- Input shelf auto-collapses while playing and restores the saved default on pause/finish.
+- The reader has no text input, while playing or paused.
+- While playing, the cover, titles, buttons, sliders, and progress line fade, and the text stays bright. They come back on pause. With the setting off, nothing fades.
+- In each of the five styles, open the reader, Open screen, chapter list, a dialog, and Settings. Text and buttons are easy to read, and the clock and battery are visible with the phone in light and in dark mode.
+- Color settings show only in Classic, and are the same after switching to another style and back.
 - Screen stays on during playback.
-- App has no history or recent list.
+- Pasted text and articles are gone after a restart unless saved to the library.
+- Open an EPUB from the app, a file manager, and the share sheet.
+- Two books keep separate positions. After a force stop the last book opens paused at the right word.
+- Add, open, and remove a bookmark, in a book and in a saved article. Jump between chapters.
+- Changing max word length keeps the position in a book.
+- Auto-continue chapters works when on, and waits at the next chapter when off.
+- The progress bar toggle does not move the reading line.
+- With a cover, the word is in the middle of the space between the cover and the progress line. Without one, it is in the middle of the space above the progress line. Check landscape and large text, where the cover is left out when there is no room.
+- Switching mode keeps the browse screen open. Only the Saved tab, the save buttons, and the added feeds come and go.
+- Incognito: open an EPUB, pasted text, a URL, an article, and a free book. Restart and confirm nothing was kept. Switch to Library and confirm it is intact.
+- Incognito: read halfway and switch to Library. Keep adds it at the same word, Discard brings back the last book, and tapping outside the question stays in incognito.
+- Incognito: Lobsters, Hacker News, and New York Post lists load only after a tap, and fail gracefully offline. No save buttons and no added feeds are shown.
+- Library: save an article from each list, and use Save all on one list. Turn on airplane mode and read them from the library.
+- Library: the filter and grouping are the same after a restart; the search is empty.
+- Library: add a feed by its address and by a website that links to it. An address without a feed shows a message in the dialog. Removing a feed keeps its saved articles.
+- Library: search, filter, and each grouping show the expected headings, which stay at the top while scrolling.
+- Previous and next chapter work while paused and while playing, and are disabled at the ends.
+- Sample books follow the system language. Check German, and a language without a list.
+- The mode switch and the button labels in the reader fit on a narrow phone in German and Russian.
+- Library: a sample book downloads, and a cancelled download leaves nothing behind.
 - No overlay permissions requested.
 - No analytics or tracking libraries present.
 

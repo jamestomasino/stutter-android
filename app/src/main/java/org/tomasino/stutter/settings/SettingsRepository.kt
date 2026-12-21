@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -17,6 +18,9 @@ class SettingsRepository(
     private val dataStore: DataStore<Preferences>,
     scope: CoroutineScope,
 ) {
+    /** Emits only values read from storage, never the placeholder defaults of [options]. */
+    val storedOptions: Flow<StutterOptions> = dataStore.data.map { prefs -> prefs.toStutterOptions() }
+
     val options: StateFlow<StutterOptions> = dataStore.data
         .map { prefs -> prefs.toStutterOptions() }
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000), StutterOptions.DEFAULT)
@@ -46,7 +50,6 @@ class SettingsRepository(
             prefs[Keys.MAX_WORD_LENGTH] = clamped.maxWordLength
             prefs[Keys.SHOW_FLANKERS] = clamped.showFlankers
             prefs[Keys.DIM_UI_DURING_PLAYBACK] = clamped.dimUiDuringPlayback
-            prefs[Keys.INPUT_SHELF_COLLAPSED] = clamped.inputShelfCollapsed
         }
     }
 
@@ -59,6 +62,29 @@ class SettingsRepository(
             } else {
                 prefs[Keys.DEFAULT_LANGUAGE_TAG] = normalized.defaultLanguageTag
             }
+        }
+    }
+
+    suspend fun setIncognito(incognito: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.INCOGNITO] = incognito }
+    }
+
+    suspend fun setAutoContinueChapters(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.AUTO_CONTINUE_CHAPTERS] = enabled }
+    }
+
+    suspend fun setShowProgressBar(show: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.SHOW_PROGRESS_BAR] = show }
+    }
+
+    suspend fun setShowCover(show: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.SHOW_COVER] = show }
+    }
+
+    suspend fun setLibraryView(filter: String, grouping: String) {
+        dataStore.edit { prefs ->
+            prefs[Keys.LIBRARY_FILTER] = filter
+            prefs[Keys.LIBRARY_GROUPING] = grouping
         }
     }
 
@@ -86,6 +112,7 @@ class SettingsRepository(
             prefs[Keys.LETTER_SPACING] = options.letterSpacingEm
             prefs[Keys.PADDING_DP] = options.paddingDp
             prefs[Keys.BOLD_CENTER] = options.boldCenter
+            prefs[Keys.STYLE] = options.styleId
         }
     }
 
@@ -144,8 +171,6 @@ class SettingsRepository(
             showFlankers = this[Keys.SHOW_FLANKERS] ?: TextHandlingOptions.DEFAULT.showFlankers,
             dimUiDuringPlayback = this[Keys.DIM_UI_DURING_PLAYBACK]
                 ?: TextHandlingOptions.DEFAULT.dimUiDuringPlayback,
-            inputShelfCollapsed = this[Keys.INPUT_SHELF_COLLAPSED]
-                ?: TextHandlingOptions.DEFAULT.inputShelfCollapsed,
         ).clamped()
 
         val language = LanguageOptions(
@@ -169,6 +194,17 @@ class SettingsRepository(
             letterSpacingEm = this[Keys.LETTER_SPACING] ?: AppearanceOptions.DEFAULT.letterSpacingEm,
             paddingDp = this[Keys.PADDING_DP] ?: AppearanceOptions.DEFAULT.paddingDp,
             boldCenter = this[Keys.BOLD_CENTER] ?: AppearanceOptions.DEFAULT.boldCenter,
+            styleId = this[Keys.STYLE] ?: AppearanceOptions.DEFAULT.styleId,
+        ).withoutOldButtonColors()
+
+        val reading = ReadingOptions(
+            incognito = this[Keys.INCOGNITO] ?: ReadingOptions.DEFAULT.incognito,
+            autoContinueChapters = this[Keys.AUTO_CONTINUE_CHAPTERS]
+                ?: ReadingOptions.DEFAULT.autoContinueChapters,
+            showProgressBar = this[Keys.SHOW_PROGRESS_BAR] ?: ReadingOptions.DEFAULT.showProgressBar,
+            showCover = this[Keys.SHOW_COVER] ?: ReadingOptions.DEFAULT.showCover,
+            libraryFilter = this[Keys.LIBRARY_FILTER] ?: ReadingOptions.DEFAULT.libraryFilter,
+            libraryGrouping = this[Keys.LIBRARY_GROUPING] ?: ReadingOptions.DEFAULT.libraryGrouping,
         )
 
         return StutterOptions(
@@ -176,6 +212,7 @@ class SettingsRepository(
             textHandling = textHandling,
             language = language,
             appearance = appearance,
+            reading = reading,
         )
     }
 
@@ -191,8 +228,9 @@ class SettingsRepository(
         val SKIP_COUNT = intPreferencesKey("skip_count")
         val MAX_WORD_LENGTH = intPreferencesKey("max_word_length")
         val SHOW_FLANKERS = booleanPreferencesKey("show_flankers")
-        val DIM_UI_DURING_PLAYBACK = booleanPreferencesKey("dim_ui_during_playback")
-        val INPUT_SHELF_COLLAPSED = booleanPreferencesKey("input_shelf_collapsed")
+        // Not "dim_ui_during_playback": that one was off by default and stored along with unrelated
+        // changes, so a stored "off" does not mean that anyone chose it.
+        val DIM_UI_DURING_PLAYBACK = booleanPreferencesKey("dim_while_reading")
         val AUTO_DETECT_HTML = booleanPreferencesKey("auto_detect_html")
         val DEFAULT_LANGUAGE_TAG = stringPreferencesKey("default_language_tag")
         val BASE_TEXT_SIZE_SP = floatPreferencesKey("base_text_size_sp")
@@ -209,6 +247,13 @@ class SettingsRepository(
         val LETTER_SPACING = floatPreferencesKey("letter_spacing")
         val PADDING_DP = floatPreferencesKey("padding_dp")
         val BOLD_CENTER = booleanPreferencesKey("bold_center")
+        val STYLE = stringPreferencesKey("app_style")
+        val INCOGNITO = booleanPreferencesKey("incognito")
+        val AUTO_CONTINUE_CHAPTERS = booleanPreferencesKey("auto_continue_chapters")
+        val SHOW_PROGRESS_BAR = booleanPreferencesKey("show_progress_bar")
+        val SHOW_COVER = booleanPreferencesKey("show_cover")
+        val LIBRARY_FILTER = stringPreferencesKey("library_filter")
+        val LIBRARY_GROUPING = stringPreferencesKey("library_grouping")
         val COLOR_RESET_DONE = booleanPreferencesKey("color_reset_done")
     }
 }

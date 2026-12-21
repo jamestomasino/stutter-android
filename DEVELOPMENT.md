@@ -21,14 +21,14 @@ Each component is isolated and testable.
 
 - Tokenization and scheduling are independent of the UI.
 - Rendering never influences timing.
-- Settings are the only persisted state.
+- Settings and the library are the only persisted state. Incognito mode writes neither content nor positions.
 
 ## Settings
 
 Settings are stored using Jetpack DataStore and include:
 
 - Reading speed and timing multipliers.
-- Long word handling, flanker display, and persisted input shelf default state.
+- Long word handling and flanker display.
 - Language defaults.
 - Appearance options like font, size, spacing, and colors.
 

@@ -79,6 +79,30 @@ class TokenPipelineTest {
         assertTrue(tokens.any { it.text == "1.000.000" })
     }
 
+    @Test
+    fun wordIndexFindsTheSameWordAtAnyMaxWordLength() {
+        val text = "An extraordinarily well-known counterrevolutionary\n\nstatement ends here."
+        fun tokens(maxWordLength: Int) = buildTokensForText(
+            text = text,
+            languageTag = "en",
+            maxWordLength = maxWordLength,
+            tokenizer = IcuTokenizer(),
+            hyphenator = PatternHyphenator(),
+        )
+        val short = tokens(5)
+        val long = tokens(50)
+        assertTrue(short.size > long.size)
+
+        val wordIndex = long.first { it.text == "statement" }.wordIndex
+        val shortIndex = tokenIndexForWord(short, wordIndex)
+
+        assertEquals(4, wordIndex)
+        assertTrue("statement".startsWith(short[shortIndex].text.trimEnd('-')))
+        assertTrue(short[shortIndex - 1].wordIndex < wordIndex)
+        assertEquals(long.lastIndex, tokenIndexForWord(long, 999))
+        assertEquals(0, tokenIndexForWord(emptyList(), 3))
+    }
+
     private fun baseOptions(): PlaybackOptions {
         return PlaybackOptions.DEFAULT.copy(
             wpm = 60,

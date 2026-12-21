@@ -10,6 +10,11 @@ This doc describes the single release path used for GitHub, F-Droid, Obtanium, a
   `.github/workflows/android-release.yml` — the `sdkmanager` and
   `apksigner` paths must match the new API level, otherwise CI will fail.
 - Refresh screenshots with `make screenshots` so store metadata always uses the current UI.
+- Refresh the bundled sample books in `app/src/main/res/raw/gutenberg_top.json` by hand, at most 10 per
+  language. English: "Top 100 EBooks last 30 days" on <https://www.gutenberg.org/browse/scores/top>.
+  Others: `https://gutendex.com/books/?languages=<code>`, which is sorted by popularity.
+  **Review every title.** The raw lists contain adult content, dictionaries, and copyrighted books.
+  Do not scrape gutenberg.org: it does not allow robots.
 - Ensure metadata is up to date (title/short/full description, screenshots, feature graphic).
 - Prepare release notes (GitHub Release notes and Play Store text if applicable).
 - Add the Play/F-Droid changelog entry under

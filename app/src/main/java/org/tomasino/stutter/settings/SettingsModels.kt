@@ -62,8 +62,8 @@ data class PlaybackOptions(
 data class TextHandlingOptions(
     val maxWordLength: Int,
     val showFlankers: Boolean,
+    /** Fades everything but the text while it plays. */
     val dimUiDuringPlayback: Boolean,
-    val inputShelfCollapsed: Boolean,
 ) {
     fun clamped(): TextHandlingOptions {
         return copy(maxWordLength = clampInt(maxWordLength, MIN_MAX_WORD_LENGTH, MAX_MAX_WORD_LENGTH))
@@ -76,8 +76,7 @@ data class TextHandlingOptions(
         val DEFAULT = TextHandlingOptions(
             maxWordLength = 13,
             showFlankers = false,
-            dimUiDuringPlayback = false,
-            inputShelfCollapsed = false,
+            dimUiDuringPlayback = true,
         )
     }
 }
@@ -99,6 +98,9 @@ data class LanguageOptions(
     }
 }
 
+const val STYLE_CLASSIC = "classic"
+const val DEFAULT_STYLE = "touch-grid"
+
 data class AppearanceOptions(
     val baseTextSizeSp: Float,
     val centerScale: Float,
@@ -114,6 +116,8 @@ data class AppearanceOptions(
     val letterSpacingEm: Float,
     val paddingDp: Float,
     val boldCenter: Boolean,
+    /** The look of the whole app. The colors above apply only to [STYLE_CLASSIC]. */
+    val styleId: String,
 ) {
     companion object {
         val DEFAULT = AppearanceOptions(
@@ -126,11 +130,32 @@ data class AppearanceOptions(
             centerColor = 0xFFFF3366.toInt(),
             remainderColor = 0xFFFFFFFF.toInt(),
             flankerColor = 0xFFB3B3B3.toInt(),
-            buttonBackgroundColor = 0xFF222222.toInt(),
-            buttonTextColor = 0xFF666666.toInt(),
+            buttonBackgroundColor = 0xFF3A3A3A.toInt(),
+            buttonTextColor = 0xFFFFFFFF.toInt(),
             letterSpacingEm = 0f,
             paddingDp = 24f,
             boldCenter = false,
+            styleId = DEFAULT_STYLE,
+        )
+    }
+}
+
+data class ReadingOptions(
+    /** When on, nothing about what is read may be written to storage. */
+    val incognito: Boolean,
+    val autoContinueChapters: Boolean,
+    val showProgressBar: Boolean,
+    val showCover: Boolean,
+    /** Names of the library screen's filter and grouping, which last across restarts. */
+    val libraryFilter: String = "All",
+    val libraryGrouping: String = "Recent",
+) {
+    companion object {
+        val DEFAULT = ReadingOptions(
+            incognito = false,
+            autoContinueChapters = true,
+            showProgressBar = false,
+            showCover = true,
         )
     }
 }
@@ -140,6 +165,7 @@ data class StutterOptions(
     val textHandling: TextHandlingOptions,
     val language: LanguageOptions,
     val appearance: AppearanceOptions,
+    val reading: ReadingOptions,
 ) {
     companion object {
         val DEFAULT = StutterOptions(
@@ -147,6 +173,7 @@ data class StutterOptions(
             textHandling = TextHandlingOptions.DEFAULT,
             language = LanguageOptions.DEFAULT,
             appearance = AppearanceOptions.DEFAULT,
+            reading = ReadingOptions.DEFAULT,
         )
     }
 }
