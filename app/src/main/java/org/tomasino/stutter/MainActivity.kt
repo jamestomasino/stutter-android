@@ -26,7 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -71,6 +71,8 @@ import androidx.annotation.StringRes
 import org.tomasino.stutter.settings.AppearanceOptions
 import org.tomasino.stutter.settings.LanguageOptions
 import org.tomasino.stutter.settings.PlaybackOptions
+import org.tomasino.stutter.settings.ReadingOptions
+import org.tomasino.stutter.settings.STYLE_CLASSIC
 import org.tomasino.stutter.settings.SettingsRepository
 import org.tomasino.stutter.settings.StutterOptions
 import org.tomasino.stutter.settings.TextHandlingOptions
@@ -79,6 +81,10 @@ import org.tomasino.stutter.settings.COLOR_SCHEME_OPTIONS
 import org.tomasino.stutter.settings.DEFAULT_COLOR_SCHEME_ID
 import org.tomasino.stutter.settings.applyColorScheme
 import org.tomasino.stutter.settings.colorSchemeLabel
+import org.tomasino.stutter.ui.AppButton
+import org.tomasino.stutter.ui.StylePicker
+import org.tomasino.stutter.ui.StyledPage
+import org.tomasino.stutter.ui.theme.appStyle
 import org.tomasino.stutter.ui.theme.StutterAndroidTheme
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -92,12 +98,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            StutterAndroidTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    SettingsScreen(
-                        repository = settingsRepository,
-                        modifier = Modifier.padding(innerPadding),
-                    )
+            // Nothing is shown until the style is known, or the default one would flash first.
+            val stored by settingsRepository.storedOptions.collectAsState(initial = null)
+            val options = stored ?: return@setContent
+            StutterAndroidTheme(style = appStyle(options.appearance.styleId)) {
+                StyledPage(classicColor = MaterialTheme.colorScheme.background) {
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onBackground,
+                    ) { innerPadding ->
+                        SettingsScreen(
+                            repository = settingsRepository,
+                            modifier = Modifier.padding(innerPadding),
+                        )
+                    }
                 }
             }
         }
@@ -119,11 +134,35 @@ fun SettingsScreen(repository: SettingsRepository, modifier: Modifier = Modifier
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         val context = LocalContext.current
-        Button(onClick = { (context as? android.app.Activity)?.finish() }) {
+        AppButton(onClick = { (context as? android.app.Activity)?.finish() }) {
             Text(stringResource(R.string.back_to_stutter))
         }
 
+        SectionFrame(title = stringResource(R.string.section_reading)) {
+            SwitchRow(
+                label = stringResource(R.string.label_auto_continue_chapters),
+                checked = options.reading.autoContinueChapters,
+            ) { checked -> scope.launch { repository.setAutoContinueChapters(checked) } }
+            SwitchRow(
+                label = stringResource(R.string.label_show_progress_bar),
+                checked = options.reading.showProgressBar,
+            ) { checked -> scope.launch { repository.setShowProgressBar(checked) } }
+            SwitchRow(
+                label = stringResource(R.string.label_show_time_left),
+                checked = options.reading.showTimeLeft,
+            ) { checked -> scope.launch { repository.setShowTimeLeft(checked) } }
+            SwitchRow(
+                label = stringResource(R.string.label_show_cover),
+                checked = options.reading.showCover,
+            ) { checked -> scope.launch { repository.setShowCover(checked) } }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
         SectionFrame(title = stringResource(R.string.section_visual_settings)) {
+            StylePicker(selectedId = options.appearance.styleId) { styleId ->
+                scope.launch { repository.setAppearanceOptions(options.appearance.copy(styleId = styleId)) }
+            }
             FloatSliderRow(
                 label = stringResource(R.string.label_base_text_size),
                 value = options.appearance.baseTextSizeSp,
@@ -185,73 +224,76 @@ fun SettingsScreen(repository: SettingsRepository, modifier: Modifier = Modifier
                     }
                 },
             )
-            ColorSchemeDropdown(
-                selected = options.appearance.colorSchemeName,
-            ) { schemeId ->
-                scope.launch {
-                    repository.setAppearanceOptions(
-                        applyColorScheme(options.appearance, schemeId, isDarkTheme)
-                    )
+            // The other styles bring their own colors.
+            if (options.appearance.styleId == STYLE_CLASSIC) {
+                ColorSchemeDropdown(
+                    selected = options.appearance.colorSchemeName,
+                ) { schemeId ->
+                    scope.launch {
+                        repository.setAppearanceOptions(
+                            applyColorScheme(options.appearance, schemeId, isDarkTheme)
+                        )
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_background_color),
-                colorValue = options.appearance.backgroundColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(backgroundColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_background_color),
+                    colorValue = options.appearance.backgroundColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(backgroundColor = newValue))
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_left_text_color),
-                colorValue = options.appearance.leftColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(leftColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_left_text_color),
+                    colorValue = options.appearance.leftColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(leftColor = newValue))
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_center_text_color),
-                colorValue = options.appearance.centerColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(centerColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_center_text_color),
+                    colorValue = options.appearance.centerColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(centerColor = newValue))
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_remainder_text_color),
-                colorValue = options.appearance.remainderColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(remainderColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_remainder_text_color),
+                    colorValue = options.appearance.remainderColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(remainderColor = newValue))
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_flanker_text_color),
-                colorValue = options.appearance.flankerColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(flankerColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_flanker_text_color),
+                    colorValue = options.appearance.flankerColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(flankerColor = newValue))
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_button_background_color),
-                colorValue = options.appearance.buttonBackgroundColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(buttonBackgroundColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_button_background_color),
+                    colorValue = options.appearance.buttonBackgroundColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(buttonBackgroundColor = newValue))
+                    }
                 }
-            }
-            ColorFieldRow(
-                label = stringResource(R.string.label_button_text_color),
-                colorValue = options.appearance.buttonTextColor,
-            ) { newValue ->
-                scope.launch {
-                    repository.setAppearanceOptions(options.appearance.copy(buttonTextColor = newValue))
+                ColorFieldRow(
+                    label = stringResource(R.string.label_button_text_color),
+                    colorValue = options.appearance.buttonTextColor,
+                ) { newValue ->
+                    scope.launch {
+                        repository.setAppearanceOptions(options.appearance.copy(buttonTextColor = newValue))
+                    }
                 }
             }
 
-            Button(onClick = { resetTarget = ResetTarget.Visual }) {
+            AppButton(onClick = { resetTarget = ResetTarget.Visual }) {
                 Text(stringResource(R.string.button_reset_visual_settings))
             }
         }
@@ -395,19 +437,23 @@ fun SettingsScreen(repository: SettingsRepository, modifier: Modifier = Modifier
                 }
             }
 
-            Button(onClick = { resetTarget = ResetTarget.TimingAndFeatures }) {
+            AppButton(onClick = { resetTarget = ResetTarget.TimingAndFeatures }) {
                 Text(stringResource(R.string.button_reset_timing_features))
             }
         }
 
-        Button(onClick = { resetTarget = ResetTarget.All }) {
+        AppButton(onClick = { resetTarget = ResetTarget.All }) {
             Text(stringResource(R.string.button_reset_all))
         }
         Text(
             text = stringResource(R.string.text_font_licenses),
             style = MaterialTheme.typography.bodySmall,
         )
-        TextButton(onClick = { showDependencyLicenses = !showDependencyLicenses }) {
+        TextButton(
+            onClick = { showDependencyLicenses = !showDependencyLicenses },
+            // On the page itself, where the accent color can be hard to read.
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
+        ) {
             Text(stringResource(R.string.text_dependency_licenses_toggle))
         }
         if (showDependencyLicenses) {
@@ -645,7 +691,7 @@ private fun ColorFieldRow(
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { isPickerOpen = !isPickerOpen }) {
+            AppButton(onClick = { isPickerOpen = !isPickerOpen }) {
                 Text(if (isPickerOpen) stringResource(R.string.button_hide) else stringResource(R.string.button_pick))
             }
         }
@@ -1055,6 +1101,11 @@ private suspend fun resetAll(repository: SettingsRepository, isDarkTheme: Boolea
     repository.setAppearanceOptions(
         applyColorScheme(AppearanceOptions.DEFAULT, DEFAULT_COLOR_SCHEME_ID, isDarkTheme)
     )
+    // Incognito stays as it is: resetting settings must not silently start saving content.
+    repository.setAutoContinueChapters(ReadingOptions.DEFAULT.autoContinueChapters)
+    repository.setShowProgressBar(ReadingOptions.DEFAULT.showProgressBar)
+    repository.setShowTimeLeft(ReadingOptions.DEFAULT.showTimeLeft)
+    repository.setShowCover(ReadingOptions.DEFAULT.showCover)
 }
 
 private fun parseColorHex(value: String): Int? {

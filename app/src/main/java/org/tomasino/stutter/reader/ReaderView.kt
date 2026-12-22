@@ -45,6 +45,18 @@ class ReaderView @JvmOverloads constructor(
         invalidate()
     }
 
+    /**
+     * Where the middle of the word goes, in pixels from the top of this view. Null centres it in the
+     * view. Lets the reading line stay at the middle of the screen while the controls around it change.
+     */
+    fun setCenterY(centerY: Float?) {
+        if (centerY == this.centerY) return
+        this.centerY = centerY
+        invalidate()
+    }
+
+    private var centerY: Float? = null
+
     fun setShowFlankers(show: Boolean) {
         showFlankers = show
         invalidate()
@@ -75,8 +87,8 @@ class ReaderView @JvmOverloads constructor(
         val contentWidth = max(0f, contentRight - contentLeft)
         val anchorRatio = if (isRtl) 2f / 3f else 1f / 3f
         val centerX = contentLeft + contentWidth * anchorRatio
-        val baselineCenter = paddingTop + (height - paddingTop - paddingBottom) / 2f -
-            (centerPaint.ascent() + centerPaint.descent()) / 2f
+        val middle = centerY ?: (paddingTop + (height - paddingTop - paddingBottom) / 2f)
+        val baselineCenter = middle - (centerPaint.ascent() + centerPaint.descent()) / 2f
         val baselineLeft = baselineCenter + baselineDelta(centerPaint, leftPaintUsed)
         val baselineRight = baselineCenter + baselineDelta(centerPaint, rightPaintUsed)
         val baselineFlanker = baselineCenter + baselineDelta(centerPaint, flankerPaint)

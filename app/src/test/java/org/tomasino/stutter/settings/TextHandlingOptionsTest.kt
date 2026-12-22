@@ -10,8 +10,7 @@ class TextHandlingOptionsTest {
 
         assertEquals(13, defaults.maxWordLength)
         assertEquals(false, defaults.showFlankers)
-        assertEquals(false, defaults.dimUiDuringPlayback)
-        assertEquals(false, defaults.inputShelfCollapsed)
+        assertEquals(true, defaults.dimUiDuringPlayback)
     }
 
     @Test
@@ -20,13 +19,11 @@ class TextHandlingOptionsTest {
             maxWordLength = 1,
             showFlankers = false,
             dimUiDuringPlayback = false,
-            inputShelfCollapsed = false,
         ).clamped()
         val above = TextHandlingOptions(
             maxWordLength = 200,
             showFlankers = true,
             dimUiDuringPlayback = true,
-            inputShelfCollapsed = true,
         ).clamped()
 
         assertEquals(TextHandlingOptions.MIN_MAX_WORD_LENGTH, below.maxWordLength)

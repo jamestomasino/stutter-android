@@ -1,0 +1,133 @@
+{
+ "en": [
+  {"id": 1342, "title": "Pride and Prejudice", "author": "Jane Austen"},
+  {"id": 11, "title": "Alice's Adventures in Wonderland", "author": "Lewis Carroll"},
+  {"id": 2701, "title": "Moby Dick; Or, The Whale", "author": "Herman Melville"},
+  {"id": 84, "title": "Frankenstein; or, The Modern Prometheus", "author": "Mary Wollstonecraft Shelley"},
+  {"id": 100, "title": "The Complete Works of William Shakespeare", "author": "William Shakespeare"},
+  {"id": 1661, "title": "The Adventures of Sherlock Holmes", "author": "Arthur Conan Doyle"},
+  {"id": 18637, "title": "The Constitution of the United States of America: Analysis and Interpretation"},
+  {"id": 46, "title": "A Christmas Carol in Prose; Being a Ghost Story of Christmas", "author": "Charles Dickens"},
+  {"id": 345, "title": "Dracula", "author": "Bram Stoker"},
+  {"id": 98, "title": "A Tale of Two Cities", "author": "Charles Dickens"}
+ ],
+ "de": [
+  {"id": 22367, "title": "Die Verwandlung", "author": "Franz Kafka"},
+  {"id": 2229, "title": "Faust", "author": "Johann Wolfgang von Goethe"},
+  {"id": 24571, "title": "Der Struwwelpeter", "author": "Heinrich Hoffmann"},
+  {"id": 40739, "title": "Die Traumdeutung", "author": "Sigmund Freud"},
+  {"id": 7205, "title": "Also sprach Zarathustra", "author": "Friedrich Wilhelm Nietzsche"},
+  {"id": 50285, "title": "Dr. Mabuse, der Spieler", "author": "Norbert Jacques"},
+  {"id": 34811, "title": "Buddenbrooks", "author": "Thomas Mann"},
+  {"id": 17161, "title": "Max und Moritz", "author": "Wilhelm Busch"},
+  {"id": 35312, "title": "Aus dem Leben eines Taugenichts", "author": "Joseph Eichendorff"},
+  {"id": 23393, "title": "Japanische Märchen"}
+ ],
+ "es": [
+  {"id": 61851, "title": "El crimen y el castigo", "author": "Fyodor Dostoyevsky"},
+  {"id": 2000, "title": "Don Quijote", "author": "Miguel de Cervantes Saavedra"},
+  {"id": 58221, "title": "La Odisea", "author": "Homer"},
+  {"id": 55514, "title": "Cuentos de amor", "author": "Emilia Pardo Bazán"},
+  {"id": 49836, "title": "Niebla (Nivola)", "author": "Miguel de Unamuno"},
+  {"id": 57303, "title": "La Divina Comedia", "author": "Dante Alighieri"},
+  {"id": 52894, "title": "Azul...", "author": "Rubén Darío"},
+  {"id": 47584, "title": "Noli me tángere", "author": "José Rizal"},
+  {"id": 17013, "title": "Fortunata y Jacinta", "author": "Benito Pérez Galdós"},
+  {"id": 57654, "title": "La Ilíada", "author": "Homer"}
+ ],
+ "fr": [
+  {"id": 62215, "title": "Le Fantôme de l'Opéra", "author": "Gaston Leroux"},
+  {"id": 17489, "title": "Les misérables, Tome I", "author": "Victor Hugo"},
+  {"id": 2650, "title": "Du côté de chez Swann", "author": "Marcel Proust"},
+  {"id": 17989, "title": "Le comte de Monte-Cristo, Tome I", "author": "Alexandre Dumas"},
+  {"id": 2419, "title": "La dame aux camélias", "author": "Alexandre Dumas fils"},
+  {"id": 13951, "title": "Les trois mousquetaires", "author": "Alexandre Dumas"},
+  {"id": 4650, "title": "Candide, ou l'optimisme", "author": "Voltaire"},
+  {"id": 14155, "title": "Madame Bovary", "author": "Gustave Flaubert"},
+  {"id": 32854, "title": "Arsène Lupin, gentleman-cambrioleur", "author": "Maurice Leblanc"},
+  {"id": 5097, "title": "Vingt mille Lieues sous les mers", "author": "Jules Verne"}
+ ],
+ "it": [
+  {"id": 1000, "title": "La Divina Commedia di Dante", "author": "Dante Alighieri"},
+  {"id": 52484, "title": "Le avventure di Pinocchio", "author": "Carlo Collodi"},
+  {"id": 45334, "title": "I promessi sposi", "author": "Alessandro Manzoni"},
+  {"id": 65391, "title": "Il Conte di Monte-Cristo", "author": "Alexandre Dumas"},
+  {"id": 3747, "title": "Orlando Furioso", "author": "Lodovico Ariosto"},
+  {"id": 27825, "title": "Isaotta Guttadàuro ed altre poesie", "author": "Gabriele D'Annunzio"},
+  {"id": 28144, "title": "I manifesti del futurismo", "author": "F. T. Marinetti"},
+  {"id": 21423, "title": "L'infedele", "author": "Matilde Serao"},
+  {"id": 61885, "title": "Ricordi d'infanzia e di scuola", "author": "Edmondo De Amicis"},
+  {"id": 25182, "title": "Documenti Umani", "author": "Federico De Roberto"}
+ ],
+ "pt": [
+  {"id": 55752, "title": "Dom Casmurro", "author": "Machado de Assis"},
+  {"id": 3333, "title": "Os Lusíadas", "author": "Luís de Camões"},
+  {"id": 54829, "title": "Memorias Posthumas de Braz Cubas", "author": "Machado de Assis"},
+  {"id": 40409, "title": "Os Maias", "author": "Eça de Queirós"},
+  {"id": 33056, "title": "Historias Sem Data", "author": "Machado de Assis"},
+  {"id": 21406, "title": "Novelas do Minho", "author": "Camilo Castelo Branco"},
+  {"id": 23145, "title": "A Illustre Casa de Ramires", "author": "Eça de Queirós"},
+  {"id": 22015, "title": "As Minas de Salomão", "author": "H. Rider Haggard"},
+  {"id": 55682, "title": "Quincas Borba", "author": "Machado de Assis"},
+  {"id": 18220, "title": "A Cidade e as Serras", "author": "Eça de Queirós"}
+ ],
+ "nl": [
+  {"id": 11024, "title": "Max Havelaar", "author": "Multatuli"},
+  {"id": 25946, "title": "Gevoel en verstand", "author": "Jane Austen"},
+  {"id": 21409, "title": "De Zonderlinge Lotgevallen van Gil Blas van Santillano, deel 1 van 2", "author": "Alain René Le Sage"},
+  {"id": 23759, "title": "Sagen van Koning Arthur en de Ridders van de Tafelronde", "author": "Nelly Montijn-de Fouw"},
+  {"id": 28120, "title": "Eene Egyptische Koningsdochter", "author": "Georg Ebers"},
+  {"id": 21848, "title": "Noli me tangere", "author": "José Rizal"},
+  {"id": 26143, "title": "Cesar Cascabel", "author": "Jules Verne"},
+  {"id": 22580, "title": "Het Geheimzinnige Eiland", "author": "Jules Verne"},
+  {"id": 55794, "title": "Zeven kleine Australiërs", "author": "Ethel Turner"},
+  {"id": 25138, "title": "Dokter Helmond en zijn vrouw", "author": "Jacobus Jan Cremer"}
+ ],
+ "sv": [
+  {"id": 14670, "title": "Det går an", "author": "C. J. L. Almqvist"},
+  {"id": 57052, "title": "Röda rummet", "author": "August Strindberg"},
+  {"id": 48052, "title": "I Havsbandet", "author": "August Strindberg"},
+  {"id": 39147, "title": "Bannlyst", "author": "Selma Lagerlöf"},
+  {"id": 13371, "title": "Folkungaträdet", "author": "Verner von Heidenstam"},
+  {"id": 52780, "title": "Sagor af Z. Topelius", "author": "Zacharias Topelius"},
+  {"id": 57357, "title": "Svenska folk-sagor och äfventyr. Första delen (häfte 1 och häfte 2)"},
+  {"id": 26546, "title": "Noveller", "author": "Minna Canth"},
+  {"id": 15724, "title": "Vi Bookar, Krokar och Rothar", "author": "Hjalmar Bergman"},
+  {"id": 48961, "title": "En piga bland pigor", "author": "Ester Blenda Nordström"}
+ ],
+ "fi": [
+  {"id": 7000, "title": "Kalevala"},
+  {"id": 11940, "title": "Seitsemän veljestä", "author": "Aleksis Kivi"},
+  {"id": 22006, "title": "Kaksi laukausta", "author": "Holger Drachmann"}
+ ],
+ "el": [
+  {"id": 36248, "title": "Ιλιάδα", "author": "Homer"},
+  {"id": 30613, "title": "Ομήρου Οδύσσεια Τόμος Α", "author": "Homer"},
+  {"id": 39462, "title": "Απολογία Σωκράτους", "author": "Plato"},
+  {"id": 17839, "title": "Οιδίπους Τύραννος", "author": "Sophocles"},
+  {"id": 36205, "title": "Η Φόνισσα", "author": "Alexandros Papadiamantes"},
+  {"id": 27760, "title": "Η Πάπισσα Ιωάννα", "author": "Emmanouel D. Rhoides"},
+  {"id": 17814, "title": "Λυσιστράτη", "author": "Aristophanes"},
+  {"id": 39251, "title": "Προμηθεύς Δεσμώτης", "author": "Aeschylus"},
+  {"id": 39536, "title": "Αγαμέμνων", "author": "Aeschylus"},
+  {"id": 27816, "title": "Περί Ψυχής", "author": "Aristotle"}
+ ],
+ "zh": [
+  {"id": 23962, "title": "西遊記", "author": "吳承恩"},
+  {"id": 24264, "title": "紅樓夢", "author": "曹雪芹"},
+  {"id": 23950, "title": "三國志演義", "author": "羅貫中"},
+  {"id": 23863, "title": "水滸傳", "author": "施耐庵"},
+  {"id": 23839, "title": "論語", "author": "孔子"},
+  {"id": 27166, "title": "吶喊", "author": "魯迅"},
+  {"id": 7337, "title": "道德經", "author": "老子"},
+  {"id": 24032, "title": "儒林外史", "author": "吳敬梓"},
+  {"id": 23864, "title": "孫子兵法", "author": "孫子"},
+  {"id": 51828, "title": "聊齋志異", "author": "蒲松齡"}
+ ],
+ "ru": [
+  {"id": 16527, "title": "1001 задача для умственного счета", "author": "Sergei Aleksandrovich Rachinskii"},
+  {"id": 14741, "title": "Духовные оды", "author": "Gavriil Romanovich Derzhavin"},
+  {"id": 5316, "title": "Красавице, которая нюхала табак", "author": "Aleksandr Sergeevich Pushkin"},
+  {"id": 30774, "title": "Московия в представлении иностранцев XVI-XVII в.", "author": "P. N. Apostol"}
+ ]
+}

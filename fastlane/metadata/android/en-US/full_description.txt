@@ -1,9 +1,13 @@
 Stutter is a speed-reading app that uses RSVP (rapid serial visual presentation) to show one word at a time in a fixed spot. This reduces eye movement and keeps your pace steady.
 
-Paste text, share text from another app, or send a public article URL to extract readable content. Reading speed and timing are fully adjustable, including delays for long words, punctuation, numbers, and short words so the rhythm feels natural and predictable.
+Open an EPUB, paste text, share text from another app, or send a public article URL to extract readable content. Reading speed and timing are fully adjustable, including delays for long words, punctuation, numbers, and short words so the rhythm feels natural and predictable.
 
 Features:
 - Language-aware tokenization and hyphenation for long words (18 supported languages).
 - Appearance controls for fonts, size, spacing, and colors.
 - Optional flankers to preview the next word fragment.
-- No analytics, no tracking, no data collection, and no reading history.
+- Library with a saved position and bookmarks for each book, so you can read several at once.
+- Save articles for offline reading from Lobsters, Hacker News, the New York Post, or any RSS or Atom feed.
+- Search, filter, and group your library by title, author, source, progress, or language.
+- Incognito mode that saves nothing.
+- No analytics, no tracking, and no data collection. Your library stays on your device.

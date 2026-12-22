@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.tomasino.stutter.reader.loadTokensIntoScheduler
 import org.tomasino.stutter.scheduler.ScheduledToken
 import org.tomasino.stutter.scheduler.Scheduler
 import org.tomasino.stutter.scheduler.SchedulerState
@@ -41,6 +42,19 @@ class ReaderActivityTest {
             listOf("load", "restart"),
             scheduler.calls,
         )
+    }
+
+    @Test
+    fun wordIsCentredInTheSpaceBelowTheCover() {
+        fun layout(area: Float, cover: Boolean = true) =
+            wordLayout(areaHeight = area, wordHeight = 80f, gap = 40f, minCoverHeight = 180f, showCover = cover)
+
+        // Cover from 40 to 640, word in the middle of 640..1200.
+        assertEquals(WordLayout(coverHeight = 600f, wordCenter = 920f), layout(1200f))
+        assertEquals(WordLayout(coverHeight = 0f, wordCenter = 600f), layout(1200f, cover = false))
+        // A short area keeps room for the word; with too little room, there is no cover.
+        assertEquals(WordLayout(coverHeight = 220f, wordCenter = 380f), layout(500f))
+        assertEquals(WordLayout(coverHeight = 0f, wordCenter = 200f), layout(400f))
     }
 
     private fun token(text: String): Token {

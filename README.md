@@ -13,9 +13,25 @@ _This app is inspired by my [Stutter browser extension](https://www.github.com/j
 - No shared browser state.
 - No analytics.
 - No tracking.
-- No history or content persistence beyond the current session.
+- Nothing is saved unless you add it to your library.
+- Your library stays on your device. It is excluded from Android cloud backups.
 
-If you close the app, your content is gone.
+Pasted text, shared text, and web articles are gone when you close the app, unless you choose **Save to library**.
+
+### Incognito mode
+Tap **Open** and choose **Incognito** to save nothing at all. You can still read books, pasted text, web
+pages, and articles, but none of them, nor your place in them, is kept. If something is open when you
+switch back to **Library**, the app asks whether to keep it.
+Your existing library is hidden, not deleted. An EPUB opened in this mode is copied to a temporary
+file while it loads, and that file is deleted as soon as the book is open.
+
+### When the app uses the network
+The app connects to the internet only when you ask it to:
+- Opening a URL contacts that website.
+- Loading an article list contacts only that list's site: `lobste.rs` for Lobsters, `hn.algolia.com` for Hacker News, `nypost.com` for the New York Post, or the site of a feed you added.
+- Adding a feed contacts the address you typed, and the feed it links to.
+- Opening or saving an article from a list contacts the article's website, unless the feed already contained the whole article.
+- Downloading a free book contacts `gutenberg.org`.
 
 ### International support
 - ICU is used for word segmentation.
@@ -25,10 +41,27 @@ If you close the app, your content is gone.
   2. User configured default language.
   3. Device locale.
 
+## Library
+- Read several books at once. Each one keeps its own position and bookmarks.
+- The app opens at the last book you were reading, paused where you left off.
+- Skip to the previous or next chapter, or jump to any chapter or bookmark.
+- See the hours and minutes left in the chapter and in the book, at your speed and with your pauses.
+- Optional: continue to the next chapter automatically, show the book cover, show a progress bar.
+- Save articles for offline reading, from Lobsters, Hacker News, the New York Post, or any RSS or Atom feed you add.
+- Search the library, filter it by books, articles, or text, and group it by title, author, source, progress, or language.
+
+## Styles
+Choose a look for the whole app in Settings: Touch Grid, Touch Grid Night, Wave, and Toy Box are inspired by
+handheld consoles. Classic is plain, and lets you pick a color scheme or your own colors.
+
 ## Supported input methods
 
+### Open an EPUB
+Open an EPUB from the app, a file manager, or the share sheet. All EPUB 2 and EPUB 3 versions are supported.
+Books with copy protection (DRM) cannot be opened.
+
 ### Paste text
-Paste any plain text directly into the app and start reading.
+Paste any plain text, or a web address, into the box on the **Open** screen, and tap **Read**.
 
 ### Share text
 Share selected text from another app to Stutter.
@@ -60,7 +93,7 @@ Stutter attempts to make use of the latest scientific journal data on rapid seri
 
 ## Privacy Policy
 
-Stutter collects no user data. Nothing about your usage is stored or transferred to any server. It can be used offline.
+Stutter collects no user data. Nothing about your usage is transferred to any server. Saved books, reading positions, and bookmarks stay on your device, and incognito mode saves none of them. It can be used offline.
 
 ## License
 

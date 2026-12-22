@@ -55,6 +55,20 @@ fun applyColorScheme(
     )
 }
 
+/**
+ * The default scheme used to have grey button text that made every button look disabled. Colors are
+ * stored one by one, so those exact pairs are replaced when they are read. Other colors are kept.
+ */
+internal fun AppearanceOptions.withoutOldButtonColors(): AppearanceOptions {
+    val isDark = when (buttonBackgroundColor to buttonTextColor) {
+        0xFF222222.toInt() to 0xFF666666.toInt() -> true
+        0xFFF0F0F0.toInt() to 0xFF555555.toInt() -> false
+        else -> return this
+    }
+    val scheme = defaultScheme(isDark)
+    return copy(buttonBackgroundColor = scheme.buttonBackground, buttonTextColor = scheme.buttonText)
+}
+
 private data class AppearanceScheme(
     val background: Int,
     val left: Int,
@@ -85,8 +99,8 @@ private fun defaultScheme(isDarkTheme: Boolean): AppearanceScheme {
             center = 0xFFFF3366.toInt(),
             remainder = 0xFFFFFFFF.toInt(),
             flanker = 0xFFB3B3B3.toInt(),
-            buttonBackground = 0xFF222222.toInt(),
-            buttonText = 0xFF666666.toInt(),
+            buttonBackground = 0xFF3A3A3A.toInt(),
+            buttonText = 0xFFFFFFFF.toInt(),
         )
     } else {
         AppearanceScheme(
@@ -95,8 +109,8 @@ private fun defaultScheme(isDarkTheme: Boolean): AppearanceScheme {
             center = 0xFFCC0033.toInt(),
             remainder = 0xFF111111.toInt(),
             flanker = 0xFF777777.toInt(),
-            buttonBackground = 0xFFF0F0F0.toInt(),
-            buttonText = 0xFF555555.toInt(),
+            buttonBackground = 0xFFE0E0E0.toInt(),
+            buttonText = 0xFF111111.toInt(),
         )
     }
 }

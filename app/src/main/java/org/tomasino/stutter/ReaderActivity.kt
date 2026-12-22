@@ -10,6 +10,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,13 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -63,7 +59,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -73,77 +71,142 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.withContext
-import org.tomasino.stutter.hyphenation.PatternHyphenator
-import org.tomasino.stutter.language.BasicLanguageResolver
 import org.tomasino.stutter.reader.ReaderView
-import org.tomasino.stutter.fetcher.FetchResult
-import org.tomasino.stutter.fetcher.OkHttpFetcher
-import org.tomasino.stutter.extractor.BasicExtractor
-import org.tomasino.stutter.extractor.ExtractResult
 import org.tomasino.stutter.settings.PlaybackOptions
-import org.tomasino.stutter.settings.SettingsRepository
-import org.tomasino.stutter.settings.settingsDataStore
-import org.tomasino.stutter.scheduler.Scheduler
-import org.tomasino.stutter.tokenizer.IcuTokenizer
-import org.tomasino.stutter.tokenizer.Token
-import org.tomasino.stutter.tokenizer.buildTokensForText
 import org.tomasino.stutter.ui.theme.StutterAndroidTheme
-import java.util.Locale
 import kotlin.math.roundToInt
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
+import androidx.core.content.IntentCompat
+import org.tomasino.stutter.reader.OpenRequest
+import org.tomasino.stutter.reader.ReaderViewModel
+import org.tomasino.stutter.reader.laterChaptersMs
+import org.tomasino.stutter.reader.remainingTimesMs
+import org.tomasino.stutter.reader.snippet
+import org.tomasino.stutter.ui.ContentsSheet
+import org.tomasino.stutter.ui.ContentsTab
+import org.tomasino.stutter.ui.DocumentCover
+import org.tomasino.stutter.ui.DocumentHeading
+import org.tomasino.stutter.ui.DocumentProgressBar
+import org.tomasino.stutter.library.Grouping
+import org.tomasino.stutter.library.ItemFilter
+import org.tomasino.stutter.library.LibraryItem
+import org.tomasino.stutter.library.LibraryQuery
+import org.tomasino.stutter.library.countByFilter
+import org.tomasino.stutter.library.organize
+import org.tomasino.stutter.samples.ArticleSource
+import org.tomasino.stutter.ui.AddFeedDialog
+import org.tomasino.stutter.ui.AppButton
+import org.tomasino.stutter.ui.AppIconButton
+import org.tomasino.stutter.ui.StyledPage
+import org.tomasino.stutter.ui.face
+import org.tomasino.stutter.ui.theme.ButtonRole
+import org.tomasino.stutter.ui.theme.LocalAppStyle
+import org.tomasino.stutter.ui.theme.appStyle
+import org.tomasino.stutter.ui.theme.withStyle
+import org.tomasino.stutter.ui.ArticleSaving
+import org.tomasino.stutter.ui.BrowseScreen
+import org.tomasino.stutter.ui.BrowseTab
+import org.tomasino.stutter.ui.RemoveFeedDialog
+import org.tomasino.stutter.ui.RemoveItemDialog
+import org.tomasino.stutter.ui.articlesTab
+import org.tomasino.stutter.ui.freeBooksTab
+import org.tomasino.stutter.ui.savedTab
+import org.tomasino.stutter.ui.ChapterRow
+import org.tomasino.stutter.ui.KeepRow
+import org.tomasino.stutter.ui.KeepDialog
+import org.tomasino.stutter.ui.ModeRow
+import org.tomasino.stutter.ui.TimeLeftRow
+import org.tomasino.stutter.samples.gutenbergBooksFor
+import androidx.compose.ui.platform.LocalConfiguration
+import org.tomasino.stutter.ui.MessageDialog
+import org.tomasino.stutter.ui.OpeningBookDialog
 
 class ReaderActivity : ComponentActivity() {
-    private val settingsRepository by lazy {
-        SettingsRepository(applicationContext.settingsDataStore, lifecycleScope)
-    }
-    private val sharedTextState = mutableStateOf<String?>(null)
+    private val viewModel: ReaderViewModel by viewModels()
     private val screenshotThemeOverrideState = mutableStateOf<Boolean?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        sharedTextState.value = extractText(intent)
         screenshotThemeOverrideState.value = extractScreenshotThemeOverride(intent)
+        // A recreated activity gets its old intent again, but the view model already handled it.
+        if (savedInstanceState == null) openFromIntent(intent)
         setContent {
             val screenshotThemeOverride = screenshotThemeOverrideState.value
+            // Nothing is shown until the style is known, or the default one would flash first.
+            val stored by viewModel.settings.storedOptions.collectAsState(initial = null)
+            val options = stored ?: return@setContent
             StutterAndroidTheme(
+                style = appStyle(options.appearance.styleId),
                 darkTheme = screenshotThemeOverride ?: isSystemInDarkTheme(),
                 dynamicColor = screenshotThemeOverride == null,
             ) {
-                ReaderScreen(settingsRepository, sharedTextState.value)
+                ReaderScreen(viewModel)
             }
         }
     }
 
-    override fun onNewIntent(intent: android.content.Intent?) {
+    override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        sharedTextState.value = extractText(intent)
         screenshotThemeOverrideState.value = extractScreenshotThemeOverride(intent)
+        openFromIntent(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) viewModel.controller.onBackground()
     }
 
     companion object {
         const val EXTRA_TEXT = "extra_text"
         const val EXTRA_SCREENSHOT_DARK_THEME = "extra_screenshot_dark_theme"
+        private const val EPUB_TYPE = "application/epub+zip"
     }
 
-    private fun extractText(intent: android.content.Intent?): String? {
+    private fun openFromIntent(intent: Intent?) {
+        val epub = extractEpub(intent)
+        val text = extractText(intent)
+        when {
+            epub != null -> viewModel.openEpub(epub)
+            !text.isNullOrBlank() -> viewModel.open(OpenRequest.Text(text))
+        }
+    }
+
+    private fun extractEpub(intent: Intent?): Uri? {
+        if (intent?.type != EPUB_TYPE) return null
+        return when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            else -> null
+        }
+    }
+
+    private fun extractText(intent: Intent?): String? {
         if (intent == null) return null
         val explicit = intent.getStringExtra(EXTRA_TEXT)
         if (!explicit.isNullOrBlank()) return explicit
-        if (intent.action == android.content.Intent.ACTION_SEND) {
+        if (intent.action == Intent.ACTION_SEND) {
             if (intent.type?.startsWith("text/") == true) {
-                return intent.getStringExtra(android.content.Intent.EXTRA_TEXT)
+                return intent.getStringExtra(Intent.EXTRA_TEXT)
             }
         }
         return null
     }
 
-    private fun extractScreenshotThemeOverride(intent: android.content.Intent?): Boolean? {
+    private fun extractScreenshotThemeOverride(intent: Intent?): Boolean? {
         if (intent == null) return null
         if (!intent.hasExtra(EXTRA_SCREENSHOT_DARK_THEME)) return null
         return intent.getBooleanExtra(EXTRA_SCREENSHOT_DARK_THEME, false)
@@ -151,133 +214,48 @@ class ReaderActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
-    val options by repository.options.collectAsState()
+private fun ReaderScreen(viewModel: ReaderViewModel) {
+    val repository = viewModel.settings
+    val controller = viewModel.controller
+    val session = controller.session
+    val style = LocalAppStyle.current
+    val storedOptions by repository.options.collectAsState()
+    val options = remember(storedOptions, style) {
+        storedOptions.copy(appearance = storedOptions.appearance.withStyle(style))
+    }
     val isSettingsLoaded by repository.isLoaded.collectAsState()
+    val uiState by controller.state.collectAsState()
+    val reading by session.state.collectAsState()
+    val libraryItems by viewModel.library.items.collectAsState()
+    val userFeeds by viewModel.feeds.feeds.collectAsState()
     val scope = rememberCoroutineScope()
     val isDarkTheme = isSystemInDarkTheme()
-    val scheduler = remember { org.tomasino.stutter.scheduler.SchedulerImpl(scope) }
-    val hyphenator = remember { PatternHyphenator() }
-    val tokenizer = remember { IcuTokenizer() }
-    val languageResolver = remember { BasicLanguageResolver() }
-    val fetcher = remember { OkHttpFetcher() }
-    val extractor = remember { BasicExtractor() }
-    val clipboardManager = LocalClipboardManager.current
-
-    val sampleText = stringResource(R.string.sample_text)
-    val loadingText = stringResource(R.string.status_loading)
-    val startingText = initialText?.takeIf { it.isNotBlank() } ?: sampleText
-    var inputText by remember { mutableStateOf(startingText) }
-    var editorText by remember { mutableStateOf(startingText) }
-    var statusMessage by remember { mutableStateOf<String?>(null) }
-    val languageTag = languageResolver.resolve(
-        htmlLanguageTag = null,
-        userDefault = options.language.defaultLanguageTag,
-        deviceLocaleTag = Locale.getDefault().toLanguageTag(),
-    )
-
-    var tokens by remember { mutableStateOf<List<Token>>(emptyList()) }
     val context = LocalContext.current
+
 
     LaunchedEffect(isSettingsLoaded, isDarkTheme) {
         if (isSettingsLoaded) {
-            repository.ensureInitialColorReset(options.appearance, isDarkTheme)
+            repository.ensureInitialColorReset(storedOptions.appearance, isDarkTheme)
         }
     }
 
-    fun updateTokensForText(text: String) {
-        val nextTokens = buildTokensForText(
-            text = text,
-            languageTag = languageTag,
-            maxWordLength = options.textHandling.maxWordLength,
-            tokenizer = tokenizer,
-            hyphenator = hyphenator,
-        )
-        tokens = nextTokens
-        loadTokensIntoScheduler(
-            scheduler = scheduler,
-            tokens = nextTokens,
-            options = options.playback,
-        )
+    val document = reading.document
+    val tokens = reading.tokens
+    val currentIndex = reading.tokenIndex
+    var openContentsTab by rememberSaveable { mutableStateOf<ContentsTab?>(null) }
+    val epubPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(viewModel::openEpub)
     }
-
-    LaunchedEffect(
-        inputText,
-        options.textHandling.maxWordLength,
-        options.language.defaultLanguageTag,
-        isSettingsLoaded,
-    ) {
-        if (!isSettingsLoaded) return@LaunchedEffect
-        if (isUrl(inputText)) {
-            statusMessage = loadingText
-            updateTokensForText(statusMessage ?: "")
-            val fetchResult = withContext(Dispatchers.IO) { fetcher.fetch(inputText) }
-            when (fetchResult) {
-                is FetchResult.Error -> {
-                    statusMessage = fetchResult.message
-                    updateTokensForText(statusMessage ?: "")
-                }
-                is FetchResult.Success -> {
-                    when (val extractResult = extractor.extract(fetchResult.html)) {
-                        is ExtractResult.Error -> {
-                            statusMessage = extractResult.message
-                            updateTokensForText(statusMessage ?: "")
-                        }
-                        is ExtractResult.Success -> {
-                            statusMessage = null
-                            updateTokensForText(extractResult.content.text)
-                        }
-                    }
-                }
-            }
-        } else {
-            statusMessage = null
-            updateTokensForText(inputText)
-        }
-    }
-
-    LaunchedEffect(options.playback, isSettingsLoaded) {
-        if (isSettingsLoaded) {
-            scheduler.updateOptions(options.playback)
-        }
-    }
-
-    LaunchedEffect(initialText) {
-        val newText = initialText?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-        editorText = newText
-        inputText = newText
-    }
-
-    var clipboardText by remember { mutableStateOf("") }
-    LaunchedEffect(clipboardManager) {
-        var lastText = ""
-        while (isActive) {
-            val currentText = clipboardManager.getText()?.text?.toString().orEmpty()
-            if (currentText != lastText) {
-                clipboardText = currentText
-                lastText = currentText
-            }
-            delay(500)
-        }
-    }
-
-    var currentIndex by remember { mutableStateOf(0) }
-    LaunchedEffect(scheduler) {
-        scheduler.events.collect { event ->
-            currentIndex = event.index
-        }
+    val pickEpub = {
+        // Some file providers do not know the EPUB type. The parser rejects anything else.
+        epubPicker.launch(arrayOf("application/epub+zip", "application/octet-stream"))
     }
 
     val current = tokens.getOrNull(currentIndex)
     val next = tokens.getOrNull(currentIndex + 1)
-    val canPaste = clipboardText.isNotBlank()
     val buttonContainerColor = Color(options.appearance.buttonBackgroundColor)
     val buttonContentColor = Color(options.appearance.buttonTextColor)
     val buttonColors = ButtonDefaults.buttonColors(
-        containerColor = buttonContainerColor,
-        contentColor = buttonContentColor,
-    )
-    val iconButtonColors = IconButtonDefaults.filledIconButtonColors(
         containerColor = buttonContainerColor,
         contentColor = buttonContentColor,
         disabledContainerColor = buttonContainerColor.copy(alpha = 0.4f),
@@ -298,10 +276,14 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
         }
     }
 
-    val schedulerState by scheduler.state.collectAsState()
-    val isPlaybackActive = schedulerState == org.tomasino.stutter.scheduler.SchedulerState.Playing
-    val chromeAlpha = if (isPlaybackActive && options.textHandling.dimUiDuringPlayback) 0.35f else 1f
-    val shelfCollapsed = if (isPlaybackActive) true else options.textHandling.inputShelfCollapsed
+    val isPlaybackActive = reading.isPlaying
+    // Everything but the text fades while reading. Read while drawing, so that the fade itself does
+    // not recompose the screen.
+    val isDimmed = isPlaybackActive && options.textHandling.dimUiDuringPlayback
+    val chromeAlpha = animateFloatAsState(if (isDimmed) DIMMED_ALPHA else 1f, tween(FADE_MS), label = "chrome")
+    val coverAlpha = animateFloatAsState(if (isDimmed) DIMMED_COVER_ALPHA else 1f, tween(FADE_MS), label = "cover")
+    val chromeFade = Modifier.graphicsLayer { alpha = chromeAlpha.value }
+    val coverFade = Modifier.graphicsLayer { alpha = coverAlpha.value }
     val view = LocalView.current
 
     DisposableEffect(view, isPlaybackActive) {
@@ -312,11 +294,9 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(options.appearance.backgroundColor)),
-    ) {
+    val pageDimming = animateFloatAsState(if (isDimmed) 1f else 0f, tween(FADE_MS), label = "page")
+
+    StyledPage(classicColor = Color(options.appearance.backgroundColor), dimming = { pageDimming.value }) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -327,134 +307,89 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .alpha(chromeAlpha)
+                    .then(chromeFade)
                     .animateContentSize(),
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = if (style == null) MaterialTheme.colorScheme.surface else Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.run { if (style == null) onSurface else onBackground },
             ) {
                 Column(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(if (style == null) 12.dp else 0.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    ModeRow(
+                        incognito = uiState.incognito,
+                        enabled = !isPlaybackActive,
+                        colors = buttonColors,
+                        onBrowse = controller::showBrowse,
+                    )
+                    document?.title?.let { DocumentHeading(title = it, progress = reading.progress) }
+                    KeepRow(
+                        colors = buttonColors,
+                        canBookmark = document?.itemId != null,
+                        canSave = uiState.canSave,
+                        onAddBookmark = {
+                            if (controller.addBookmark()) {
+                                Toast.makeText(context, R.string.status_bookmark_added, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onShowBookmarks = { openContentsTab = ContentsTab.Bookmarks },
+                        onSave = controller::saveToLibrary,
+                    )
+                }
+            }
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    // The area stays bright while reading, only its border fades.
+                    .then(if (style == null) Modifier else Modifier.face(style.readingArea) { chromeAlpha.value }),
+            ) {
+                val density = LocalDensity.current
+                val wordHeight = with(density) {
+                    (options.appearance.baseTextSizeSp * options.appearance.centerScale).sp.toPx()
+                } * WORD_HEIGHT_RATIO
+                val areaHeight = constraints.maxHeight.toFloat()
+                val wantsCover = options.reading.showCover && document?.cover != null
+                val layout = wordLayout(
+                    areaHeight = areaHeight,
+                    wordHeight = wordHeight,
+                    gap = with(density) { COVER_GAP.toPx() },
+                    minCoverHeight = with(density) { MIN_COVER_HEIGHT.toPx() },
+                    showCover = wantsCover,
+                )
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context -> ReaderView(context) },
+                    update = { view ->
+                        view.setAppearance(options.appearance)
+                        view.setShowFlankers(options.textHandling.showFlankers)
+                        view.setLanguageTag(session.languageTag)
+                        view.setCenterY(layout.wordCenter)
+                        if (current != null) {
+                            view.setWord(current.text, next?.text)
+                        } else {
+                            view.setWord("", null)
+                        }
+                    },
+                )
+                if (wantsCover && layout.coverHeight > 0f && document != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = COVER_GAP)
+                            .height(with(density) { layout.coverHeight.toDp() })
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = stringResource(R.string.label_input),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        FilledIconButton(
-                            onClick = {
-                                scope.launch {
-                                    repository.setTextHandlingOptions(
-                                        options.textHandling.copy(
-                                            inputShelfCollapsed = !options.textHandling.inputShelfCollapsed
-                                        )
-                                    )
-                                }
-                            },
-                            enabled = !isPlaybackActive,
-                            colors = iconButtonColors,
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            val icon = if (shelfCollapsed) {
-                                Icons.Filled.KeyboardArrowDown
-                            } else {
-                                Icons.Filled.KeyboardArrowUp
-                            }
-                            val label = if (shelfCollapsed) {
-                                stringResource(R.string.action_expand_input_shelf)
-                            } else {
-                                stringResource(R.string.action_collapse_input_shelf)
-                            }
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = label,
-                            )
-                        }
-                    }
-                    AnimatedVisibility(visible = !shelfCollapsed) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedTextField(
-                                value = editorText,
-                                onValueChange = { editorText = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                maxLines = 6,
-                                trailingIcon = {
-                                    if (editorText.isNotBlank()) {
-                                        IconButton(
-                                            onClick = { editorText = "" },
-                                            colors = IconButtonDefaults.iconButtonColors(
-                                                contentColor = buttonContentColor,
-                                            ),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Clear,
-                                                contentDescription = stringResource(R.string.action_clear_input_text),
-                                            )
-                                        }
-                                    }
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                                    focusedLabelColor = MaterialTheme.colorScheme.onSurface,
-                                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    focusedBorderColor = MaterialTheme.colorScheme.onSurface,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    cursorColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Button(onClick = {
-                                    inputText = editorText
-                                }, colors = buttonColors) {
-                                    Text(stringResource(R.string.action_load_stutter))
-                                }
-                                IconButton(
-                                    enabled = canPaste,
-                                    onClick = {
-                                        val currentText = clipboardManager.getText()?.text?.toString().orEmpty()
-                                        if (currentText.isNotBlank()) {
-                                            editorText = currentText
-                                        }
-                                    },
-                                    colors = iconButtonColors,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.ContentPaste,
-                                        contentDescription = stringResource(R.string.action_paste_from_clipboard),
-                                    )
-                                }
-                            }
-                        }
+                        DocumentCover(document = document, modifier = Modifier.fillMaxHeight().then(coverFade))
                     }
                 }
             }
-            AndroidView(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                factory = { context -> ReaderView(context) },
-                update = { view ->
-                    view.setAppearance(options.appearance)
-                    view.setShowFlankers(options.textHandling.showFlankers)
-                    view.setLanguageTag(languageTag)
-                    if (current != null) {
-                        view.setWord(current.text, next?.text)
-                    } else {
-                        view.setWord("", null)
-                    }
-                },
-            )
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .alpha(chromeAlpha)
+                    .then(chromeFade)
                     .height(20.dp),
             ) {
                 Slider(
@@ -463,7 +398,7 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                         if (tokens.isEmpty()) return@Slider
                         val targetIndex = fractionToTokenIndex(fraction, tokens.size)
                         if (targetIndex != currentIndex) {
-                            scheduler.seekTo(targetIndex)
+                            session.seekToToken(targetIndex)
                         }
                     },
                     valueRange = 0f..1f,
@@ -495,40 +430,70 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                     }
                 }
             }
+            if (options.reading.showTimeLeft && document != null && tokens.isNotEmpty()) {
+                val remaining = remember(tokens, options.playback) { remainingTimesMs(tokens, options.playback) }
+                val laterMs = remember(reading.chapterTimings, reading.chapterIndex, options.playback) {
+                    laterChaptersMs(
+                        timings = reading.chapterTimings,
+                        chapterIndex = reading.chapterIndex,
+                        chapterCount = document.chapters.size,
+                        options = options.playback,
+                    )
+                }
+                val chapterMs = remaining[currentIndex.coerceIn(remaining.indices)]
+                TimeLeftRow(
+                    chapterMs = chapterMs,
+                    bookMs = laterMs?.let { chapterMs + it },
+                    hasChapters = document.chapters.size > 1,
+                    color = if (style == null) {
+                        Color(contrastTextColor(options.appearance.backgroundColor))
+                    } else {
+                        MaterialTheme.colorScheme.onBackground
+                    },
+                    modifier = chromeFade,
+                )
+            }
+            if (document != null && document.chapters.size > 1) {
+                ChapterRow(
+                    chapters = document.chapters,
+                    chapterIndex = reading.chapterIndex,
+                    colors = buttonColors,
+                    onPrevious = session::previousChapter,
+                    onNext = session::nextChapter,
+                    onShowContents = { openContentsTab = ContentsTab.Chapters },
+                    modifier = chromeFade,
+                )
+            }
             Row(
-                modifier = Modifier.fillMaxWidth().height(96.dp).alpha(chromeAlpha),
+                modifier = Modifier.fillMaxWidth().height(96.dp).then(chromeFade),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilledIconButton(
-                    onClick = { scheduler.restart() },
+                AppIconButton(
+                    role = ButtonRole.Restart,
+                    onClick = { session.restartChapter() },
                     modifier = Modifier.size(40.dp),
-                    colors = iconButtonColors,
+                    colors = buttonColors,
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Replay,
                         contentDescription = stringResource(R.string.action_restart),
                     )
                 }
-                Button(onClick = { scheduler.skipBack() }, colors = buttonColors) {
+                AppButton(onClick = { session.skipBack() }, role = ButtonRole.Skip, colors = buttonColors) {
                     Icon(
                         imageVector = Icons.Filled.FastRewind,
                         contentDescription = stringResource(R.string.action_skip_back),
                     )
                 }
-                FloatingActionButton(
+                AppIconButton(
                     modifier = Modifier.size(72.dp),
-                    onClick = {
-                        when (scheduler.state.value) {
-                            org.tomasino.stutter.scheduler.SchedulerState.Playing -> scheduler.pause()
-                            org.tomasino.stutter.scheduler.SchedulerState.Paused -> scheduler.resume()
-                            else -> scheduler.play()
-                        }
-                    },
-                    containerColor = buttonContainerColor,
-                    contentColor = buttonContentColor,
+                    role = ButtonRole.Play,
+                    onClick = session::togglePlay,
+                    colors = buttonColors,
+                    shape = RoundedCornerShape(16.dp),
                 ) {
-                    if (schedulerState == org.tomasino.stutter.scheduler.SchedulerState.Playing) {
+                    if (isPlaybackActive) {
                         Icon(
                             imageVector = Icons.Filled.Pause,
                             contentDescription = stringResource(R.string.action_pause),
@@ -542,17 +507,18 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                         )
                     }
                 }
-                Button(onClick = { scheduler.skipForward() }, colors = buttonColors) {
+                AppButton(onClick = { session.skipForward() }, role = ButtonRole.Skip, colors = buttonColors) {
                     Icon(
                         imageVector = Icons.Filled.FastForward,
                         contentDescription = stringResource(R.string.action_skip_forward),
                     )
                 }
-                FilledIconButton(
+                AppIconButton(
+                    role = ButtonRole.Settings,
                     onClick = {
-                        context.startActivity(android.content.Intent(context, MainActivity::class.java))
+                        context.startActivity(Intent(context, MainActivity::class.java))
                     },
-                    colors = iconButtonColors,
+                    colors = buttonColors,
                     modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
@@ -562,16 +528,19 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                 }
             }
             Row(
-                modifier = Modifier.fillMaxWidth().alpha(chromeAlpha),
+                modifier = Modifier.fillMaxWidth().then(chromeFade),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .background(
-                            color = buttonContainerColor,
-                            shape = RoundedCornerShape(16.dp),
+                        .then(
+                            if (style == null) {
+                                Modifier.background(buttonContainerColor, RoundedCornerShape(16.dp))
+                            } else {
+                                Modifier.face(style.readingArea)
+                            },
                         )
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
@@ -594,7 +563,7 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilledIconButton(
+                        AppIconButton(
                             onClick = {
                                 val nextWpm = (options.playback.wpm - WPM_STEP)
                                     .coerceIn(PlaybackOptions.MIN_WPM, PlaybackOptions.MAX_WPM)
@@ -605,8 +574,8 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                                 }
                             },
                             enabled = options.playback.wpm > PlaybackOptions.MIN_WPM,
-                            colors = iconButtonColors,
-                            modifier = Modifier.size(28.dp),
+                            colors = buttonColors,
+                            modifier = Modifier.size(32.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Remove,
@@ -632,7 +601,7 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                             ),
                             modifier = Modifier.weight(1f),
                         )
-                        FilledIconButton(
+                        AppIconButton(
                             onClick = {
                                 val nextWpm = (options.playback.wpm + WPM_STEP)
                                     .coerceIn(PlaybackOptions.MIN_WPM, PlaybackOptions.MAX_WPM)
@@ -643,8 +612,8 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
                                 }
                             },
                             enabled = options.playback.wpm < PlaybackOptions.MAX_WPM,
-                            colors = iconButtonColors,
-                            modifier = Modifier.size(28.dp),
+                            colors = buttonColors,
+                            modifier = Modifier.size(32.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Add,
@@ -656,13 +625,45 @@ private fun ReaderScreen(repository: SettingsRepository, initialText: String?) {
             }
             Spacer(modifier = Modifier.height(8.dp))
         }
+        if (options.reading.showProgressBar) {
+            DocumentProgressBar(
+                progress = reading.progress,
+                color = Color(options.appearance.centerColor),
+                trackColor = Color(options.appearance.remainderColor).copy(alpha = 0.25f),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .then(chromeFade),
+            )
+        }
+        if (uiState.isBrowseOpen) {
+            Browse(
+                viewModel = viewModel,
+                libraryItems = libraryItems,
+                userFeeds = userFeeds,
+                onOpenEpub = pickEpub,
+            )
+        }
     }
-}
 
-private fun isUrl(value: String): Boolean {
-    val trimmed = value.trim()
-    if (trimmed.isEmpty()) return false
-    return trimmed.startsWith("http://") || trimmed.startsWith("https://")
+    val contentsTab = openContentsTab
+    if (contentsTab != null && document != null) {
+        LaunchedEffect(Unit) { session.pause() }
+        ContentsSheet(
+            chapters = document.chapters,
+            currentChapter = reading.chapterIndex,
+            initialTab = contentsTab,
+            bookmarks = libraryItems.firstOrNull { it.id == document.itemId }?.bookmarks,
+            onJump = {
+                openContentsTab = null
+                session.jumpTo(it)
+            },
+            onRemoveBookmark = controller::removeBookmark,
+            onDismiss = { openContentsTab = null },
+        )
+    }
+    if (uiState.isImporting) OpeningBookDialog()
+    uiState.message?.let { MessageDialog(it, onDismiss = controller::dismissMessage) }
 }
 
 private fun contrastTextColor(backgroundColor: Int): Int {
@@ -695,12 +696,153 @@ private fun fractionToTokenIndex(fraction: Float, totalTokens: Int): Int {
 }
 
 private const val WPM_STEP = 25
+private const val FADE_MS = 400
+private const val DIMMED_ALPHA = 0.22f
+/** Covers are often bright and sit right above the word. */
+private const val DIMMED_COVER_ALPHA = 0.12f
+private val MIN_COVER_HEIGHT = 72.dp
+private val COVER_GAP = 16.dp
 
-internal fun loadTokensIntoScheduler(
-    scheduler: Scheduler,
-    tokens: List<Token>,
-    options: PlaybackOptions,
+/** The height of a word, as a share of its text size, for common fonts (ascent plus descent). */
+private const val WORD_HEIGHT_RATIO = 1.2f
+
+/** [coverHeight] is 0 when there is no cover or no room for one. Both are in pixels from the area's top. */
+internal data class WordLayout(val coverHeight: Float, val wordCenter: Float)
+
+/**
+ * With a cover, it takes the top part of the word area and the word sits in the middle of the
+ * space between the cover and the bottom of the area. Without one, the word is in the middle.
+ */
+internal fun wordLayout(
+    areaHeight: Float,
+    wordHeight: Float,
+    gap: Float,
+    minCoverHeight: Float,
+    showCover: Boolean,
+): WordLayout {
+    val centred = WordLayout(coverHeight = 0f, wordCenter = areaHeight / 2)
+    if (!showCover) return centred
+    // The cover gets what is left after keeping room for the word with a gap above and below it.
+    val coverHeight = minOf(areaHeight * COVER_SHARE, areaHeight - gap * 3 - wordHeight * 2)
+    if (coverHeight < minCoverHeight) return centred
+    val coverBottom = gap + coverHeight
+    return WordLayout(coverHeight = coverHeight, wordCenter = coverBottom + (areaHeight - coverBottom) / 2)
+}
+
+/** The largest share of the word area the cover may take. */
+private const val COVER_SHARE = 0.5f
+
+/** Connects the browse screen to the controller. In incognito mode it offers no way to save. */
+@Composable
+private fun Browse(
+    viewModel: ReaderViewModel,
+    libraryItems: List<LibraryItem>,
+    userFeeds: List<ArticleSource>,
+    onOpenEpub: () -> Unit,
 ) {
-    scheduler.load(tokens, options)
-    scheduler.restart()
+    val controller = viewModel.controller
+    val uiState by controller.state.collectAsState()
+    val incognito = uiState.incognito
+    var tab by rememberSaveable { mutableStateOf(BrowseTab.Saved) }
+    val options by viewModel.settings.options.collectAsState()
+    val scope = rememberCoroutineScope()
+    // Filter and grouping last across restarts; the search lasts only while the app is open.
+    val filter = ItemFilter.entries.firstOrNull { it.name == options.reading.libraryFilter } ?: ItemFilter.All
+    val grouping = Grouping.entries.firstOrNull { it.name == options.reading.libraryGrouping } ?: Grouping.Recent
+    var search by rememberSaveable { mutableStateOf("") }
+    var itemToRemove by remember { mutableStateOf<LibraryItem?>(null) }
+    var feedToRemove by remember { mutableStateOf<ArticleSource?>(null) }
+
+    val query = LibraryQuery(filter, grouping, search)
+    val groups = remember(libraryItems, query) { organize(libraryItems, query) }
+    // Empty in incognito mode, so that the marks do not reveal what the library holds.
+    val savedSourceIds = remember(libraryItems, incognito) {
+        if (incognito) emptySet() else libraryItems.mapNotNull { it.sourceId }.toSet()
+    }
+    val shownTab = if (incognito && tab == BrowseTab.Saved) BrowseTab.Articles else tab
+    var isAskingToKeep by rememberSaveable { mutableStateOf(false) }
+    val setIncognito = { value: Boolean -> scope.launch { viewModel.settings.setIncognito(value) } }
+    val samples = gutenbergBooksFor(LocalConfiguration.current.locales[0].toLanguageTag(), viewModel.gutenbergBooks)
+
+    BrowseScreen(
+        incognito = incognito,
+        onIncognitoChange = { if (!it && uiState.hasUnsaved) isAskingToKeep = true else setIncognito(it) },
+        tabs = if (incognito) BrowseTab.entries - BrowseTab.Saved else BrowseTab.entries,
+        selected = shownTab,
+        onSelect = { tab = it },
+        onOpenEpub = onOpenEpub,
+        onRead = controller::openTextOrUrl,
+        onBack = controller::hideBrowse,
+    ) {
+        when (shownTab) {
+            BrowseTab.Saved -> savedTab(
+                hasItems = libraryItems.isNotEmpty(),
+                groups = groups,
+                counts = countByFilter(libraryItems),
+                query = query,
+                onQueryChange = {
+                    search = it.search
+                    if (it.filter != filter || it.grouping != grouping) {
+                        scope.launch { viewModel.settings.setLibraryView(it.filter.name, it.grouping.name) }
+                    }
+                },
+                onOpen = controller::openItem,
+                onRemove = { itemToRemove = it },
+            )
+            BrowseTab.FreeBooks -> freeBooksTab(
+                samples = samples,
+                savedSourceIds = savedSourceIds,
+                download = uiState.download,
+                onOpenSample = controller::openGutenbergBook,
+                onCancelDownload = controller::cancelDownload,
+            )
+            BrowseTab.Articles -> articlesTab(
+                sources = ArticleSource.BUILT_IN + if (incognito) emptyList() else userFeeds,
+                articles = uiState.articles,
+                saving = if (incognito) null else ArticleSaving(savedSourceIds, uiState.savingArticles, controller::saveArticle, controller::saveArticles),
+                onLoad = controller::loadArticles,
+                onOpen = controller::openArticle,
+                onAddFeed = if (incognito) null else controller::showFeedDialog,
+                onRemoveFeed = { feedToRemove = it },
+            )
+        }
+    }
+
+    if (isAskingToKeep) {
+        val reading by controller.session.state.collectAsState()
+        val leave = { keep: Boolean ->
+            isAskingToKeep = false
+            controller.leaveIncognito(keep)
+            setIncognito(false)
+        }
+        KeepDialog(
+            name = reading.document?.title ?: snippet(reading.tokens, 0),
+            onKeep = { leave(true) },
+            onDiscard = { leave(false) },
+            onDismiss = { isAskingToKeep = false },
+        )
+    }
+    itemToRemove?.let { item ->
+        RemoveItemDialog(
+            item = item,
+            onConfirm = {
+                itemToRemove = null
+                controller.deleteItem(item.id)
+            },
+            onDismiss = { itemToRemove = null },
+        )
+    }
+    feedToRemove?.let { source ->
+        RemoveFeedDialog(
+            source = source,
+            onConfirm = {
+                feedToRemove = null
+                controller.removeFeed(source)
+            },
+            onDismiss = { feedToRemove = null },
+        )
+    }
+    uiState.feedDialog?.let { dialog ->
+        AddFeedDialog(dialog, onAdd = controller::addFeed, onDismiss = controller::hideFeedDialog)
+    }
 }

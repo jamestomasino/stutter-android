@@ -8,6 +8,8 @@ data class Token(
     val isShortWord: Boolean,
     val isLongWord: Boolean,
     val isParagraphEnd: Boolean = false,
+    /** Ordinal of the source word before hyphenation. Stable when max word length changes. */
+    val wordIndex: Int = 0,
 )
 
 interface Tokenizer {
