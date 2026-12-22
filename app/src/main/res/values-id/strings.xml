@@ -88,6 +88,7 @@
     <string name="text_incognito_help">Tidak ada yang Anda baca yang disimpan. Pustaka Anda disembunyikan, bukan dihapus.</string>
     <string name="label_auto_continue_chapters">Lanjutkan bab secara otomatis</string>
     <string name="label_show_progress_bar">Tampilkan bilah progres</string>
+    <string name="label_show_time_left">Tampilkan sisa waktu</string>
     <string name="label_show_cover">Tampilkan sampul buku</string>
     <string name="action_open_epub">Buka EPUB</string>
     <string name="action_save_to_library">Simpan ke pustaka</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">Bagian %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">Progres membaca</string>
+    <string name="time_left_in_chapter">Sisa %1$s di bab ini</string>
+    <string name="time_left_in_book">Sisa %1$s di buku ini</string>
+    <string name="time_left">Sisa %1$s</string>
+    <string name="time_hours_minutes">%1$d j %2$d mnt</string>
+    <string name="time_minutes">%1$d mnt</string>
+    <string name="time_under_a_minute">&lt;1 mnt</string>
     <string name="label_cover">Sampul %1$s</string>
     <string name="articles_failed">Daftar tidak dapat dimuat. Periksa koneksi Anda.</string>
     <string name="status_opening_book">Membuka buku…</string>

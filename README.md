@@ -45,6 +45,7 @@ The app connects to the internet only when you ask it to:
 - Read several books at once. Each one keeps its own position and bookmarks.
 - The app opens at the last book you were reading, paused where you left off.
 - Skip to the previous or next chapter, or jump to any chapter or bookmark.
+- See the hours and minutes left in the chapter and in the book, at your speed and with your pauses.
 - Optional: continue to the next chapter automatically, show the book cover, show a progress bar.
 - Save articles for offline reading, from Lobsters, Hacker News, the New York Post, or any RSS or Atom feed you add.
 - Search the library, filter it by books, articles, or text, and group it by title, author, source, progress, or language.

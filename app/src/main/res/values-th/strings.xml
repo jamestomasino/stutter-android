@@ -88,6 +88,7 @@
     <string name="text_incognito_help">สิ่งที่คุณอ่านจะไม่ถูกบันทึก คลังหนังสือของคุณถูกซ่อนไว้ ไม่ได้ถูกลบ</string>
     <string name="label_auto_continue_chapters">อ่านบทถัดไปโดยอัตโนมัติ</string>
     <string name="label_show_progress_bar">แสดงแถบความคืบหน้า</string>
+    <string name="label_show_time_left">แสดงเวลาที่เหลือ</string>
     <string name="label_show_cover">แสดงปกหนังสือ</string>
     <string name="action_open_epub">เปิด EPUB</string>
     <string name="action_save_to_library">บันทึกลงในคลังหนังสือ</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">ส่วนที่ %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">ความคืบหน้าในการอ่าน</string>
+    <string name="time_left_in_chapter">เหลือ %1$s ในบทนี้</string>
+    <string name="time_left_in_book">เหลือ %1$s ในเล่มนี้</string>
+    <string name="time_left">เหลือ %1$s</string>
+    <string name="time_hours_minutes">%1$d ชม. %2$d นาที</string>
+    <string name="time_minutes">%1$d นาที</string>
+    <string name="time_under_a_minute">ไม่ถึง 1 นาที</string>
     <string name="label_cover">ปกของ %1$s</string>
     <string name="articles_failed">โหลดรายการไม่ได้ โปรดตรวจสอบการเชื่อมต่อ</string>
     <string name="status_opening_book">กำลังเปิดหนังสือ…</string>

@@ -106,6 +106,7 @@ This limitation is intentional.
 * While reading, the page behind the reading area also darkens, and the reading area stays bright.
 * Opening anything returns to the reader, paused at the first word or the saved position.
 * Chapter controls appear only for documents with more than one chapter. Skipping chapters keeps the play state.
+* The reader shows the hours and minutes left in the chapter and in the book, at the current speed and including pauses. Documents with one chapter show one time. A setting turns this off.
 
 ---
 
@@ -290,6 +291,8 @@ Requirements:
   changes to `maxWordLength`.
 * The last word of a chapter stays visible for one second before the next chapter starts.
 * Playback pauses when the app goes to the background.
+* Time left uses the same word delays as the scheduler. Words are counted in the background after a
+  document is opened, and the counts are kept only in memory. A change of speed does not recount.
 
 ---
 
@@ -341,6 +344,7 @@ Purely visual, no effect on timing.
 * `autoContinueChapters`: Boolean, default true
 * `showProgressBar`: Boolean, default false
 * `showCover`: Boolean, default true
+* `showTimeLeft`: Boolean, default true
 
 ---
 

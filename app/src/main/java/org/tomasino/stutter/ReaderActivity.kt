@@ -92,6 +92,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
 import org.tomasino.stutter.reader.OpenRequest
 import org.tomasino.stutter.reader.ReaderViewModel
+import org.tomasino.stutter.reader.laterChaptersMs
+import org.tomasino.stutter.reader.remainingTimesMs
 import org.tomasino.stutter.reader.snippet
 import org.tomasino.stutter.ui.ContentsSheet
 import org.tomasino.stutter.ui.ContentsTab
@@ -126,6 +128,7 @@ import org.tomasino.stutter.ui.ChapterRow
 import org.tomasino.stutter.ui.KeepRow
 import org.tomasino.stutter.ui.KeepDialog
 import org.tomasino.stutter.ui.ModeRow
+import org.tomasino.stutter.ui.TimeLeftRow
 import org.tomasino.stutter.samples.gutenbergBooksFor
 import androidx.compose.ui.platform.LocalConfiguration
 import org.tomasino.stutter.ui.MessageDialog
@@ -426,6 +429,29 @@ private fun ReaderScreen(viewModel: ReaderViewModel) {
                         )
                     }
                 }
+            }
+            if (options.reading.showTimeLeft && document != null && tokens.isNotEmpty()) {
+                val remaining = remember(tokens, options.playback) { remainingTimesMs(tokens, options.playback) }
+                val laterMs = remember(reading.chapterTimings, reading.chapterIndex, options.playback) {
+                    laterChaptersMs(
+                        timings = reading.chapterTimings,
+                        chapterIndex = reading.chapterIndex,
+                        chapterCount = document.chapters.size,
+                        options = options.playback,
+                    )
+                }
+                val chapterMs = remaining[currentIndex.coerceIn(remaining.indices)]
+                TimeLeftRow(
+                    chapterMs = chapterMs,
+                    bookMs = laterMs?.let { chapterMs + it },
+                    hasChapters = document.chapters.size > 1,
+                    color = if (style == null) {
+                        Color(contrastTextColor(options.appearance.backgroundColor))
+                    } else {
+                        MaterialTheme.colorScheme.onBackground
+                    },
+                    modifier = chromeFade,
+                )
             }
             if (document != null && document.chapters.size > 1) {
                 ChapterRow(

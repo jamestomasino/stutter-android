@@ -88,6 +88,7 @@
     <string name="text_incognito_help">Ничего из прочитанного не сохраняется. Библиотека скрыта, но не удалена.</string>
     <string name="label_auto_continue_chapters">Автоматически переходить к следующей главе</string>
     <string name="label_show_progress_bar">Показывать индикатор прогресса</string>
+    <string name="label_show_time_left">Показывать оставшееся время</string>
     <string name="label_show_cover">Показывать обложку книги</string>
     <string name="action_open_epub">Открыть EPUB</string>
     <string name="action_save_to_library">Сохранить в библиотеку</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">Раздел %1$d</string>
     <string name="progress_percent">%1$d %%</string>
     <string name="label_book_progress">Прогресс чтения</string>
+    <string name="time_left_in_chapter">До конца главы: %1$s</string>
+    <string name="time_left_in_book">До конца книги: %1$s</string>
+    <string name="time_left">Осталось: %1$s</string>
+    <string name="time_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="time_minutes">%1$d мин</string>
+    <string name="time_under_a_minute">&lt;1 мин</string>
     <string name="label_cover">Обложка: %1$s</string>
     <string name="articles_failed">Не удалось загрузить список. Проверьте подключение.</string>
     <string name="status_opening_book">Книга открывается…</string>

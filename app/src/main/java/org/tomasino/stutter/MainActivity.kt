@@ -148,6 +148,10 @@ fun SettingsScreen(repository: SettingsRepository, modifier: Modifier = Modifier
                 checked = options.reading.showProgressBar,
             ) { checked -> scope.launch { repository.setShowProgressBar(checked) } }
             SwitchRow(
+                label = stringResource(R.string.label_show_time_left),
+                checked = options.reading.showTimeLeft,
+            ) { checked -> scope.launch { repository.setShowTimeLeft(checked) } }
+            SwitchRow(
                 label = stringResource(R.string.label_show_cover),
                 checked = options.reading.showCover,
             ) { checked -> scope.launch { repository.setShowCover(checked) } }
@@ -1100,6 +1104,7 @@ private suspend fun resetAll(repository: SettingsRepository, isDarkTheme: Boolea
     // Incognito stays as it is: resetting settings must not silently start saving content.
     repository.setAutoContinueChapters(ReadingOptions.DEFAULT.autoContinueChapters)
     repository.setShowProgressBar(ReadingOptions.DEFAULT.showProgressBar)
+    repository.setShowTimeLeft(ReadingOptions.DEFAULT.showTimeLeft)
     repository.setShowCover(ReadingOptions.DEFAULT.showCover)
 }
 

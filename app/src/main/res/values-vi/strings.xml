@@ -88,6 +88,7 @@
     <string name="text_incognito_help">Không có nội dung nào bạn đọc được lưu lại. Thư viện của bạn bị ẩn, không bị xóa.</string>
     <string name="label_auto_continue_chapters">Tự động đọc tiếp chương sau</string>
     <string name="label_show_progress_bar">Hiện thanh tiến trình</string>
+    <string name="label_show_time_left">Hiện thời gian còn lại</string>
     <string name="label_show_cover">Hiện bìa sách</string>
     <string name="action_open_epub">Mở EPUB</string>
     <string name="action_save_to_library">Lưu vào thư viện</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">Phần %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">Tiến trình đọc</string>
+    <string name="time_left_in_chapter">Còn %1$s trong chương</string>
+    <string name="time_left_in_book">Còn %1$s trong sách</string>
+    <string name="time_left">Còn %1$s</string>
+    <string name="time_hours_minutes">%1$d giờ %2$d phút</string>
+    <string name="time_minutes">%1$d phút</string>
+    <string name="time_under_a_minute">&lt;1 phút</string>
     <string name="label_cover">Bìa của %1$s</string>
     <string name="articles_failed">Không thể tải danh sách. Hãy kiểm tra kết nối của bạn.</string>
     <string name="status_opening_book">Đang mở sách…</string>

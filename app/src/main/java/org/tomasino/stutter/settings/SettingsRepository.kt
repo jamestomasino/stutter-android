@@ -81,6 +81,10 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[Keys.SHOW_COVER] = show }
     }
 
+    suspend fun setShowTimeLeft(show: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.SHOW_TIME_LEFT] = show }
+    }
+
     suspend fun setLibraryView(filter: String, grouping: String) {
         dataStore.edit { prefs ->
             prefs[Keys.LIBRARY_FILTER] = filter
@@ -201,6 +205,7 @@ class SettingsRepository(
             incognito = this[Keys.INCOGNITO] ?: ReadingOptions.DEFAULT.incognito,
             autoContinueChapters = this[Keys.AUTO_CONTINUE_CHAPTERS]
                 ?: ReadingOptions.DEFAULT.autoContinueChapters,
+            showTimeLeft = this[Keys.SHOW_TIME_LEFT] ?: ReadingOptions.DEFAULT.showTimeLeft,
             showProgressBar = this[Keys.SHOW_PROGRESS_BAR] ?: ReadingOptions.DEFAULT.showProgressBar,
             showCover = this[Keys.SHOW_COVER] ?: ReadingOptions.DEFAULT.showCover,
             libraryFilter = this[Keys.LIBRARY_FILTER] ?: ReadingOptions.DEFAULT.libraryFilter,
@@ -250,6 +255,7 @@ class SettingsRepository(
         val STYLE = stringPreferencesKey("app_style")
         val INCOGNITO = booleanPreferencesKey("incognito")
         val AUTO_CONTINUE_CHAPTERS = booleanPreferencesKey("auto_continue_chapters")
+        val SHOW_TIME_LEFT = booleanPreferencesKey("show_time_left")
         val SHOW_PROGRESS_BAR = booleanPreferencesKey("show_progress_bar")
         val SHOW_COVER = booleanPreferencesKey("show_cover")
         val LIBRARY_FILTER = stringPreferencesKey("library_filter")

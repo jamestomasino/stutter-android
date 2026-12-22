@@ -90,6 +90,7 @@
     <string name="text_incognito_help">Nothing you read is saved. Your library is hidden, not deleted.</string>
     <string name="label_auto_continue_chapters">Auto-continue chapters</string>
     <string name="label_show_progress_bar">Show progress bar</string>
+    <string name="label_show_time_left">Show time left</string>
     <string name="label_show_cover">Show book cover</string>
     <string name="action_open_epub">Open EPUB</string>
     <string name="action_save_to_library">Save to library</string>
@@ -113,6 +114,12 @@
     <string name="chapter_untitled">Section %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">Reading progress</string>
+    <string name="time_left_in_chapter">%1$s left in chapter</string>
+    <string name="time_left_in_book">%1$s left in book</string>
+    <string name="time_left">%1$s left</string>
+    <string name="time_hours_minutes">%1$dh %2$dm</string>
+    <string name="time_minutes">%1$dm</string>
+    <string name="time_under_a_minute">&lt;1m</string>
     <string name="label_cover">Cover of %1$s</string>
     <string name="articles_failed">The list could not be loaded. Check your connection.</string>
     <string name="status_opening_book">Opening book…</string>

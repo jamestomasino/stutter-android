@@ -258,4 +258,91 @@ class ReadingSessionTest {
         assertEquals(1f, documentProgress(chapters, 1, 10, 11))
         assertEquals(0f, documentProgress(emptyList(), 0, 0, 0))
     }
+
+    private val counting = options.copy(countWords = true)
+
+    private fun ReadingSession.laterMs(playback: PlaybackOptions = options.playback) = state.value.run {
+        laterChaptersMs(chapterTimings, chapterIndex, document!!.chapters.size, playback)
+    }
+
+    @Test
+    fun countsAllChaptersInTheBackground() = runTest {
+        val session = session()
+        session.open(document("a b", "c d e", "f"), ReadingPosition(1), counting)
+        assertEquals(null, session.laterMs())
+        runCurrent()
+
+        assertEquals(setOf(0, 1, 2), session.state.value.chapterTimings.keys)
+        assertEquals(1_000L, session.laterMs())
+        session.previousChapter()
+        runCurrent()
+        assertEquals(4_000L, session.laterMs())
+    }
+
+    @Test
+    fun changingTheSpeedDoesNotReadTheBookAgain() = runTest {
+        var reads = 0
+        val document = OpenDocument(null, null, null, List(3) { ChapterInfo(null, 3) }) { reads++; "a b" }
+        val session = session()
+        session.open(document, ReadingPosition(), counting)
+        runCurrent()
+        val before = reads
+        val faster = options.playback.copy(wpm = 120)
+        session.configure(counting.copy(playback = faster))
+        runCurrent()
+
+        assertEquals(before, reads)
+        assertEquals(4_000L, session.laterMs())
+        assertEquals(2_000L, session.laterMs(faster))
+    }
+
+    @Test
+    fun countsAgainWhenWordsAreSplitDifferently() = runTest {
+        val session = session()
+        session.open(document("a", "extraordinary-circumstances"), ReadingPosition(), counting.copy(maxWordLength = 50))
+        runCurrent()
+        val before = session.laterMs()!!
+        session.configure(counting.copy(maxWordLength = 5))
+        runCurrent()
+
+        assertTrue(session.laterMs()!! > before)
+    }
+
+    @Test
+    fun openingAnotherDocumentDropsTheCounts() = runTest {
+        val session = session()
+        session.open(document("a", "b c d"), ReadingPosition(), counting)
+        runCurrent()
+        session.open(document("a", "b"), ReadingPosition(), counting)
+        assertTrue(session.state.value.chapterTimings.isEmpty())
+        runCurrent()
+
+        assertEquals(1_000L, session.laterMs())
+    }
+
+    @Test
+    fun countsOnlyWhileTheSettingIsOn() = runTest {
+        val session = session()
+        session.open(document("a", "b"), ReadingPosition(), options)
+        runCurrent()
+        assertTrue(session.state.value.chapterTimings.isEmpty())
+        session.configure(counting)
+        runCurrent()
+        assertEquals(1_000L, session.laterMs())
+        session.configure(options)
+        assertTrue(session.state.value.chapterTimings.isEmpty())
+    }
+
+    @Test
+    fun countingSkipsUnreadableChaptersSilently() = runTest {
+        val document = OpenDocument(null, null, null, List(3) { ChapterInfo(null, 1) }) {
+            if (it == 1) throw IOException() else "a"
+        }
+        val session = session()
+        session.open(document, ReadingPosition(), counting)
+        runCurrent()
+
+        assertEquals(1_000L, session.laterMs())
+        assertEquals(0, readErrors)
+    }
 }

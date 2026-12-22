@@ -88,6 +88,7 @@
     <string name="text_incognito_help">మీరు చదివేది ఏదీ సేవ్ చేయబడదు. మీ లైబ్రరీ దాచబడుతుంది, తొలగించబడదు.</string>
     <string name="label_auto_continue_chapters">అధ్యాయాలను ఆటోమేటిక్‌గా కొనసాగించు</string>
     <string name="label_show_progress_bar">ప్రోగ్రెస్ బార్‌ను చూపించు</string>
+    <string name="label_show_time_left">మిగిలిన సమయాన్ని చూపించు</string>
     <string name="label_show_cover">పుస్తక కవర్‌ను చూపించు</string>
     <string name="action_open_epub">EPUB తెరువు</string>
     <string name="action_save_to_library">లైబ్రరీలో సేవ్ చేయి</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">విభాగం %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">పఠన పురోగతి</string>
+    <string name="time_left_in_chapter">అధ్యాయంలో మిగిలింది: %1$s</string>
+    <string name="time_left_in_book">పుస్తకంలో మిగిలింది: %1$s</string>
+    <string name="time_left">మిగిలింది: %1$s</string>
+    <string name="time_hours_minutes">%1$d గం %2$d ని</string>
+    <string name="time_minutes">%1$d ని</string>
+    <string name="time_under_a_minute">1 నిమిషం కంటే తక్కువ</string>
     <string name="label_cover">%1$s కవర్</string>
     <string name="articles_failed">జాబితాను లోడ్ చేయలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేయండి.</string>
     <string name="status_opening_book">పుస్తకం తెరవబడుతోంది…</string>

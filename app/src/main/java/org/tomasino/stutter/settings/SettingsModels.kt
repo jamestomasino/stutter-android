@@ -146,6 +146,7 @@ data class ReadingOptions(
     val autoContinueChapters: Boolean,
     val showProgressBar: Boolean,
     val showCover: Boolean,
+    val showTimeLeft: Boolean = true,
     /** Names of the library screen's filter and grouping, which last across restarts. */
     val libraryFilter: String = "All",
     val libraryGrouping: String = "Recent",
@@ -156,6 +157,7 @@ data class ReadingOptions(
             autoContinueChapters = true,
             showProgressBar = false,
             showCover = true,
+            showTimeLeft = true,
         )
     }
 }

@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
@@ -61,6 +62,7 @@ import org.tomasino.stutter.R
 import org.tomasino.stutter.library.ChapterInfo
 import org.tomasino.stutter.reader.OpenDocument
 import org.tomasino.stutter.reader.ReaderMessage
+import org.tomasino.stutter.reader.hoursAndMinutes
 import org.tomasino.stutter.ui.theme.ButtonRole
 import org.tomasino.stutter.ui.theme.LocalAppStyle
 
@@ -156,6 +158,39 @@ fun KeepRow(
         AppButton(onSave, colors = colors, contentPadding = COMPACT_PADDING) {
             IconAndLabel(rememberVectorPainter(Icons.Filled.LibraryAdd), stringResource(R.string.action_save_to_library))
         }
+    }
+}
+
+/** [bookMs] is null while it is not known yet. A single chapter is the whole document. */
+@Composable
+fun TimeLeftRow(chapterMs: Long, bookMs: Long?, hasChapters: Boolean, color: Color, modifier: Modifier = Modifier) {
+    val chapterTime = formatTime(chapterMs)
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = stringResource(if (hasChapters) R.string.time_left_in_chapter else R.string.time_left, chapterTime),
+            color = color,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
+        if (hasChapters && bookMs != null) {
+            Text(
+                text = stringResource(R.string.time_left_in_book, formatTime(bookMs)),
+                color = color,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun formatTime(ms: Long): String {
+    val (hours, minutes) = hoursAndMinutes(ms)
+    return when {
+        hours > 0 -> stringResource(R.string.time_hours_minutes, hours, minutes)
+        minutes == 0 && ms > 0L -> stringResource(R.string.time_under_a_minute)
+        else -> stringResource(R.string.time_minutes, minutes)
     }
 }
 

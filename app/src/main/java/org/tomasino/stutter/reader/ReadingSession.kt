@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.tomasino.stutter.hyphenation.Hyphenator
 import org.tomasino.stutter.library.ChapterInfo
 import org.tomasino.stutter.library.ReadingPosition
@@ -42,6 +43,8 @@ data class SessionOptions(
     val maxWordLength: Int,
     val languageTag: String?,
     val autoContinueChapters: Boolean,
+    /** Fill [SessionState.chapterTimings], which takes reading the whole document. */
+    val countWords: Boolean = false,
 )
 
 data class SessionState(
@@ -52,6 +55,8 @@ data class SessionState(
     /** True while words are shown and also while the next chapter is about to start by itself. */
     val isPlaying: Boolean = false,
     val isLoading: Boolean = false,
+    /** By chapter index. Grows in the background after a document is opened. */
+    val chapterTimings: Map<Int, ChapterTiming> = emptyMap(),
 ) {
     val progress: Float
         get() = documentProgress(document?.chapters.orEmpty(), chapterIndex, tokenIndex, tokens.size)
@@ -85,6 +90,11 @@ class ReadingSession(
     private var advanceJob: Job? = null
     private var saveJob: Job? = null
     private var prefetched: Pair<ChapterKey, Deferred<List<Token>?>>? = null
+
+    private var countJob: Job? = null
+
+    /** What the counts belong to, for any chapter index. */
+    private var countedKey: ChapterKey? = null
 
     /** Where a load in progress will end up. */
     private var loadingPosition = ReadingPosition()
@@ -123,6 +133,7 @@ class ReadingSession(
         this.options = options
         prefetched?.second?.cancel()
         prefetched = null
+        stopCounting()
         mutableState.value = SessionState(document = document)
         load(position, play = false)
     }
@@ -134,6 +145,8 @@ class ReadingSession(
         if (old.playback != newOptions.playback) scheduler.updateOptions(newOptions.playback)
         if (old.maxWordLength != newOptions.maxWordLength || old.languageTag != newOptions.languageTag) {
             load(currentPosition(), play = false)
+        } else if (!state.value.isLoading) {
+            updateWordCounts()
         }
     }
 
@@ -272,6 +285,7 @@ class ReadingSession(
             if (chapterIndex < document.chapters.lastIndex) {
                 prefetch(document.key(chapterIndex + 1, sessionOptions))
             }
+            updateWordCounts()
         }
     }
 
@@ -314,9 +328,12 @@ class ReadingSession(
         return (ready ?: tokenizeAsync(key)).await()
     }
 
+    private fun tokenizeAsync(key: ChapterKey): Deferred<List<Token>?> =
+        scope.async(tokenizeDispatcher) { tokenize(key) }
+
     /** Null when the chapter cannot be read. */
-    private fun tokenizeAsync(key: ChapterKey): Deferred<List<Token>?> = scope.async(tokenizeDispatcher) {
-        try {
+    private suspend fun tokenize(key: ChapterKey): List<Token>? {
+        return try {
             buildTokensForText(
                 text = key.document.readChapter(key.chapterIndex),
                 languageTag = key.languageTag,
@@ -327,6 +344,36 @@ class ReadingSession(
         } catch (_: IOException) {
             null
         }
+    }
+
+    /**
+     * Counts the words of every chapter in the background, one chapter at a time so that loads can
+     * get in between. Later chapters come first, because only they are needed until going back.
+     */
+    private fun updateWordCounts() {
+        val document = state.value.document ?: return
+        val current = options ?: return
+        val isNeeded = current.countWords && document.chapters.size > 1
+        val key = if (isNeeded) document.key(0, current) else null
+        if (key == countedKey) return
+        stopCounting()
+        if (key == null) return
+        countedKey = key
+        val chapterIndex = state.value.chapterIndex
+        countJob = scope.launch {
+            for (index in (chapterIndex + 1..document.chapters.lastIndex) + (0..chapterIndex)) {
+                val timing = withContext(tokenizeDispatcher) {
+                    ChapterTiming(tokenize(key.copy(chapterIndex = index)).orEmpty())
+                }
+                mutableState.update { it.copy(chapterTimings = it.chapterTimings + (index to timing)) }
+            }
+        }
+    }
+
+    private fun stopCounting() {
+        countJob?.cancel()
+        countedKey = null
+        mutableState.update { it.copy(chapterTimings = emptyMap()) }
     }
 
     companion object {

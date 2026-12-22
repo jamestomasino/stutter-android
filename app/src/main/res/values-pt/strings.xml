@@ -88,6 +88,7 @@
     <string name="text_incognito_help">Nada do que você lê é salvo. Sua biblioteca fica oculta, não é excluída.</string>
     <string name="label_auto_continue_chapters">Continuar capítulos automaticamente</string>
     <string name="label_show_progress_bar">Mostrar barra de progresso</string>
+    <string name="label_show_time_left">Mostrar tempo restante</string>
     <string name="label_show_cover">Mostrar capa do livro</string>
     <string name="action_open_epub">Abrir EPUB</string>
     <string name="action_save_to_library">Salvar na biblioteca</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">Seção %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">Progresso da leitura</string>
+    <string name="time_left_in_chapter">Faltam %1$s no capítulo</string>
+    <string name="time_left_in_book">Faltam %1$s no livro</string>
+    <string name="time_left">Faltam %1$s</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_minutes">%1$d min</string>
+    <string name="time_under_a_minute">&lt;1 min</string>
     <string name="label_cover">Capa de %1$s</string>
     <string name="articles_failed">Não foi possível carregar a lista. Verifique sua conexão.</string>
     <string name="status_opening_book">Abrindo o livro…</string>

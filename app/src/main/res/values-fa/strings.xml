@@ -88,6 +88,7 @@
     <string name="text_incognito_help">هیچ چیزی که می‌خوانید ذخیره نمی‌شود. کتابخانه شما پنهان می‌شود، نه حذف.</string>
     <string name="label_auto_continue_chapters">ادامه خودکار فصل‌ها</string>
     <string name="label_show_progress_bar">نمایش نوار پیشرفت</string>
+    <string name="label_show_time_left">نمایش زمان باقی‌مانده</string>
     <string name="label_show_cover">نمایش جلد کتاب</string>
     <string name="action_open_epub">باز کردن EPUB</string>
     <string name="action_save_to_library">ذخیره در کتابخانه</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">بخش %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">پیشرفت خواندن</string>
+    <string name="time_left_in_chapter">باقی‌مانده از فصل: %1$s</string>
+    <string name="time_left_in_book">باقی‌مانده از کتاب: %1$s</string>
+    <string name="time_left">زمان باقی‌مانده: %1$s</string>
+    <string name="time_hours_minutes">%1$d ساعت و %2$d دقیقه</string>
+    <string name="time_minutes">%1$d دقیقه</string>
+    <string name="time_under_a_minute">کمتر از یک دقیقه</string>
     <string name="label_cover">جلد %1$s</string>
     <string name="articles_failed">فهرست بارگذاری نشد. اتصال خود را بررسی کنید.</string>
     <string name="status_opening_book">در حال باز کردن کتاب…</string>

@@ -215,6 +215,7 @@ Must be verified manually before release:
 - Library: add a feed by its address and by a website that links to it. An address without a feed shows a message in the dialog. Removing a feed keeps its saved articles.
 - Library: search, filter, and each grouping show the expected headings, which stay at the top while scrolling.
 - Previous and next chapter work while paused and while playing, and are disabled at the ends.
+- Time left in chapter and book shows in an EPUB, and one time in an article. Both change when the speed changes, and the line fits on a narrow phone in German and in Arabic. The setting hides it.
 - Sample books follow the system language. Check German, and a language without a list.
 - The mode switch and the button labels in the reader fit on a narrow phone in German and Russian.
 - Library: a sample book downloads, and a cancelled download leaves nothing behind.

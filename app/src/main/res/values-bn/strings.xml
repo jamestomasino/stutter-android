@@ -88,6 +88,7 @@
     <string name="text_incognito_help">আপনি যা পড়েন তার কিছুই সংরক্ষণ করা হয় না। আপনার লাইব্রেরি লুকানো থাকে, মুছে ফেলা হয় না।</string>
     <string name="label_auto_continue_chapters">অধ্যায় স্বয়ংক্রিয়ভাবে চালিয়ে যান</string>
     <string name="label_show_progress_bar">অগ্রগতি বার দেখান</string>
+    <string name="label_show_time_left">বাকি সময় দেখান</string>
     <string name="label_show_cover">বইয়ের প্রচ্ছদ দেখান</string>
     <string name="action_open_epub">EPUB খুলুন</string>
     <string name="action_save_to_library">লাইব্রেরিতে সংরক্ষণ করুন</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">বিভাগ %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">পড়ার অগ্রগতি</string>
+    <string name="time_left_in_chapter">অধ্যায়ে বাকি %1$s</string>
+    <string name="time_left_in_book">বইয়ে বাকি %1$s</string>
+    <string name="time_left">বাকি %1$s</string>
+    <string name="time_hours_minutes">%1$d ঘ %2$d মি</string>
+    <string name="time_minutes">%1$d মি</string>
+    <string name="time_under_a_minute">১ মিনিটের কম</string>
     <string name="label_cover">%1$s-এর প্রচ্ছদ</string>
     <string name="articles_failed">তালিকা লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করুন।</string>
     <string name="status_opening_book">বই খোলা হচ্ছে…</string>

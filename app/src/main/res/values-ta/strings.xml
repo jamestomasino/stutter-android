@@ -88,6 +88,7 @@
     <string name="text_incognito_help">நீங்கள் படிக்கும் எதுவும் சேமிக்கப்படாது. உங்கள் நூலகம் மறைக்கப்படும், நீக்கப்படாது.</string>
     <string name="label_auto_continue_chapters">அத்தியாயங்களைத் தானாகத் தொடரவும்</string>
     <string name="label_show_progress_bar">முன்னேற்றப் பட்டியைக் காட்டு</string>
+    <string name="label_show_time_left">மீதமுள்ள நேரத்தைக் காட்டு</string>
     <string name="label_show_cover">புத்தக அட்டையைக் காட்டு</string>
     <string name="action_open_epub">EPUB திற</string>
     <string name="action_save_to_library">நூலகத்தில் சேமி</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">பிரிவு %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">வாசிப்பு முன்னேற்றம்</string>
+    <string name="time_left_in_chapter">அத்தியாயத்தில் மீதம்: %1$s</string>
+    <string name="time_left_in_book">புத்தகத்தில் மீதம்: %1$s</string>
+    <string name="time_left">மீதம்: %1$s</string>
+    <string name="time_hours_minutes">%1$d ம %2$d நி</string>
+    <string name="time_minutes">%1$d நி</string>
+    <string name="time_under_a_minute">1 நிமிடத்திற்கும் குறைவு</string>
     <string name="label_cover">%1$s இன் அட்டை</string>
     <string name="articles_failed">பட்டியலை ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்க்கவும்.</string>
     <string name="status_opening_book">புத்தகம் திறக்கப்படுகிறது…</string>

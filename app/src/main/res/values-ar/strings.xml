@@ -88,6 +88,7 @@
     <string name="text_incognito_help">لا يتم حفظ أي شيء تقرؤه. مكتبتك مخفية وليست محذوفة.</string>
     <string name="label_auto_continue_chapters">متابعة الفصول تلقائيًا</string>
     <string name="label_show_progress_bar">إظهار شريط التقدم</string>
+    <string name="label_show_time_left">إظهار الوقت المتبقي</string>
     <string name="label_show_cover">إظهار غلاف الكتاب</string>
     <string name="action_open_epub">فتح ملف EPUB</string>
     <string name="action_save_to_library">حفظ في المكتبة</string>
@@ -111,6 +112,12 @@
     <string name="chapter_untitled">القسم %1$d</string>
     <string name="progress_percent">%1$d%%</string>
     <string name="label_book_progress">تقدم القراءة</string>
+    <string name="time_left_in_chapter">متبقٍ في الفصل: %1$s</string>
+    <string name="time_left_in_book">متبقٍ في الكتاب: %1$s</string>
+    <string name="time_left">الوقت المتبقي: %1$s</string>
+    <string name="time_hours_minutes">%1$d س %2$d د</string>
+    <string name="time_minutes">%1$d د</string>
+    <string name="time_under_a_minute">أقل من دقيقة</string>
     <string name="label_cover">غلاف %1$s</string>
     <string name="articles_failed">تعذر تحميل القائمة. تحقق من اتصالك.</string>
     <string name="status_opening_book">جارٍ فتح الكتاب…</string>

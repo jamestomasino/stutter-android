@@ -605,6 +605,7 @@ class ReaderController(
         maxWordLength = options.textHandling.maxWordLength,
         languageTag = resolveLanguage(options, documentLanguageTag),
         autoContinueChapters = options.reading.autoContinueChapters,
+        countWords = options.reading.showTimeLeft,
     )
 
     private fun resolveLanguage(options: StutterOptions, documentLanguageTag: String?): String? {
